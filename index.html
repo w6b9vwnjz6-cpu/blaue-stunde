@@ -152,7 +152,7 @@ nav svg.i{width:23px;height:23px;stroke-width:1.5}
   <p style="margin-top:10px">Die Sicherungsdatei ist mit deinem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen, auch nicht von dir. Bewahre es deshalb gut auf, zum Beispiel in der Passwörter-App.</p></div>
   <button class="text" id="pwch" style="margin-top:20px;display:block" hidden>Passwort für Sicherungen ändern</button>
   <button class="text" id="wipe" style="margin-top:8px">Alle Einträge löschen</button>
-  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.1</p>
+  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.2</p>
 </section>
 </main>
 
@@ -231,10 +231,10 @@ const I={
   data:svg('<path d="M10 2.500v9.500M6 8.500l4 4 4-4M3 14v3.500h14V14"/>')};
 // c = satt, lo = zart (hell, dunkel), d/l = Schrift auf hellem bzw. dunklem Grund
 const Q={
-  red:{c:[240,118,100],lo:[[253,234,229],[58,34,33]],d:[52,8,3],l:[255,226,220],n:'Rot',t:'aktiviert, unangenehm'},
-  yellow:{c:[250,197,84],lo:[[255,246,221],[56,47,28]],d:[42,28,0],l:[255,240,204],n:'Gelb',t:'aktiviert, angenehm'},
-  blue:{c:[112,154,226],lo:[[231,239,252],[30,40,60]],d:[7,18,48],l:[221,232,253],n:'Blau',t:'ruhig, unangenehm'},
-  green:{c:[92,188,152],lo:[[226,245,236],[26,50,43]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
+  red:{c:[217,119,95],lo:[[250,234,227],[56,36,31]],d:[52,8,3],l:[255,226,220],n:'Rot',t:'aktiviert, unangenehm'},
+  yellow:{c:[232,184,92],lo:[[252,243,222],[54,46,30]],d:[42,28,0],l:[255,240,204],n:'Gelb',t:'aktiviert, angenehm'},
+  blue:{c:[117,150,190],lo:[[230,237,246],[31,40,54]],d:[7,18,48],l:[221,232,253],n:'Blau',t:'ruhig, unangenehm'},
+  green:{c:[134,176,138],lo:[[232,243,230],[34,49,37]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
 const QS=['red','yellow','blue','green'];
 const G=[
   {k:'a',t:'Partnerinnenzeit',two:1,o:[['none','keine'],['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']]},
@@ -308,7 +308,8 @@ const rgb=c=>`rgb(${c.join(',')})`;
 const shade=m=>mix(quad(m),force(m));
 const lum=c=>{const l=c.map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]};
 const con=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x};
-const inkOn=(q,c)=>rgb(con(Q[q].d,c)>con(Q[q].l,c)?Q[q].d:Q[q].l);
+// Schrift im Farbton, bei zu wenig Kontrast reines Schwarz oder Weiß
+const inkOn=(q,c)=>{const b=l=>l.reduce((x,y)=>con(x,c)>con(y,c)?x:y),i=b([Q[q].d,Q[q].l]);return rgb(con(i,c)<4.5?b([[0,0,0],[255,255,255]]):i)};
 // Gefühle: 12 Zeilen von viel nach wenig Energie, je 12 Wörter von unangenehm nach angenehm.
 // Wörter und Erklärungen lassen sich frei ändern. Gespeicherte Einträge behalten ihr Wort.
 const STEP=[-93,-76,-59,-42,-25,-8,8,25,42,59,76,93];
