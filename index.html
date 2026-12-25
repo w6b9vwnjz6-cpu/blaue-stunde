@@ -69,8 +69,9 @@ nav svg.i{width:23px;height:23px;stroke-width:1.5}
 .more button[data-m]{display:flex;align-items:center;gap:8px}
 .dot{width:16px;height:16px;border-radius:50%;flex:none;display:inline-block}
 #lead,#late,#bond{margin-top:16px}#lead p,#late p,#bond p{margin-bottom:8px}
-#bond .row{grid-template-columns:repeat(6,1fr)}#bond .ax{padding-bottom:0}
-#lead .row,#bond .row{display:grid;gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+#bond .row,#mind .row{grid-template-columns:repeat(6,1fr)}#bond .ax,#mind .ax{padding-bottom:0}
+#hard{margin-top:8px}
+#lead .row,#bond .row,#mind .row{display:grid;gap:4px;background:var(--soft);border-radius:18px;padding:4px}
 #lead .long{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#lead .long .opt{font-size:15px;padding:6px 0;letter-spacing:-.01em}
 #lead .row{grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
 #rec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#rec span{display:flex;align-items:center;gap:8px}#recn{width:92px;text-align:center;padding:6px 10px;min-height:48px}#recn:not(:placeholder-shown){background:var(--on);color:var(--onink);font-weight:600}
@@ -169,7 +170,14 @@ dialog form{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);displ
 #pmap{position:relative}
 #pmap button{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;font-weight:600;line-height:1.1;letter-spacing:-.01em;will-change:transform}
 #pmap button:disabled{opacity:.25}
-#pmap button[aria-pressed=true]{border-radius:30px;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink);z-index:1}
+/* Gewählte Blase: wächst und bekommt je nach Farbe eine eigene Form, die Nachbarn weichen aus */
+#pmap button{transition:scale .42s cubic-bezier(.3,1.6,.5,1),translate .42s cubic-bezier(.3,1.3,.5,1),border-radius .34s ease,filter .3s}
+#pmap button::before{content:'';position:absolute;inset:0;border-radius:inherit;background:inherit;z-index:-1;transition:rotate .42s cubic-bezier(.3,1.4,.5,1)}
+#pmap button[aria-pressed=true]{z-index:1;filter:drop-shadow(0 5px 14px #0005)}
+#pmap .red[aria-pressed=true]{border-radius:24%}
+#pmap .yellow[aria-pressed=true]{border-radius:30%}#pmap .yellow[aria-pressed=true]::before{rotate:45deg}
+#pmap .green[aria-pressed=true]{border-radius:8% 58% 8% 58%}
+#pmap .blue[aria-pressed=true]{border-radius:56% 8% 56% 56%}
 #pinfo{border-top:1px solid var(--line);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:12px;width:100%;max-width:480px;margin:auto;min-height:166px;align-content:space-between}
 #pinfo b{font-size:20px;display:block}
 @media(min-width:600px){dialog{margin:auto;border-radius:24px}}
@@ -232,7 +240,7 @@ const G=[
   {k:'contact',t:'Kontakt zu anderen Menschen',i:I.contact,o:[[true,'ja'],[false,'nein']]},
   {k:'kid',t:'Familienzeit',i:I.kid,o:[[true,'ja'],[false,'nein']]},
   {k:'sleep',t:'Schlaf',i:I.sleep,o:[['good','gut'],['mid','mittel'],['bad','schlecht']]},
-  {k:'work',t:'Arbeit',i:I.work,o:[['off','kein Arbeitstag'],['day','Arbeitstag'],['hard','anstrengend']]}];
+  {k:'work',t:'Arbeit',i:I.work,o:[['off','kein Arbeitstag'],['day','Arbeitstag'],['hard','anstrengender Arbeitstag']]}];
 // Wie kurzfristig verschoben oder abgesagt wurde
 const LATE=[['same','am selben Tag'],['one','1 Tag vorher'],['days','2 bis 6 Tage vorher'],['week','ab 7 Tage vorher']];
 const fell=d=>d.a==='moved'||d.a==='off';
@@ -263,6 +271,7 @@ function clean(raw){ // nimmt nur gültige Felder an
     const l=int(x.lead,0,999);if(l!==undefined&&o.a&&o.a!=='none')o.lead=l;
     if(fell(o)&&LATE.some(([v])=>v===x.late))o.late=x.late;
     const b=int(x.bond,0,10);if(b!==undefined)o.bond=b;
+    const a10=int(x.mind,0,10);if(a10!==undefined)o.mind=a10;
     const e=int(x.rec,0,100);if(e!==undefined)o.rec=e;
     if(typeof x.note==='string'&&x.note.trim())o.note=x.note;
     if(Array.isArray(x.more)){const m=x.more.filter(e=>pt(e)&&/^\d\d:\d\d$/.test(e.t)).map(e=>({t:e.t,...pt(e),...(typeof e.n==='string'&&e.n?{n:e.n}:{})}));if(m.length)o.more=m}
@@ -340,7 +349,7 @@ let sel=null,took=null;const PX=116,PY=102;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function pick(q,m,set,taken){
   took=set;$('pickh').textContent=taken?'Was fühlst du noch?':'Welches Gefühl passt?';sel=!taken&&m?.w&&FEEL.find(f=>f.w===m.w)||null;
-  $('pmap').innerHTML=FEEL.map((f,i)=>{const k=quad(f);return`<button type="button" data-f="${i}"${taken?.includes(f.w)?' disabled':''} style="background:${rgb(shade(f))};color:${inkOn(k,shade(f))};font-size:${Math.min(16,192/f.w.length).toFixed(1)}px">${f.w}</button>`}).join('');
+  $('pmap').innerHTML=FEEL.map((f,i)=>{const k=quad(f);return`<button type="button" class="${k}" data-f="${i}"${taken?.includes(f.w)?' disabled':''} style="background:${rgb(shade(f))};color:${inkOn(k,shade(f))};font-size:${Math.min(16,192/f.w.length).toFixed(1)}px">${f.w}</button>`}).join('');
   $('pick').showModal();
   const s=$('pscr'),ox=s.clientWidth*.3+20,oy=s.clientHeight*.25+30;
   $('pmap').style.width=ox*2+PX*11.5+'px';$('pmap').style.height=oy*2+PY*11+'px';
@@ -349,7 +358,9 @@ function pick(q,m,set,taken){
   s.scrollTo(c.px-s.clientWidth/2,c.py-s.clientHeight/2);pdraw();lens();
 }
 function pdraw(){
-  [...$('pmap').children].forEach((b,i)=>b.setAttribute('aria-pressed',FEEL[i]===sel));
+  [...$('pmap').children].forEach((b,i)=>{const f=FEEL[i],on=f===sel;b.setAttribute('aria-pressed',on);
+    const x=sel?f.px-sel.px:0,y=sel?f.py-sel.py:0,d=Math.hypot(x,y),p=sel&&!on?Math.max(0,1-(d-105)/190)*20:0;
+    b.style.scale=on?1.32:sel?.95:1;b.style.translate=p?`${(x/d*p).toFixed(1)}px ${(y/d*p).toFixed(1)}px`:'0px 0px'});
   $('ptext').innerHTML=sel?`<b>${sel.w}</b>${sel.t}`:'<span class="dim">Wische durch die Gefühle und tippe eins an. Dann erfährst du, was es meint.</span>';
   $('pickok').disabled=!sel;$('pickok').style.opacity=sel?1:.4;
   const q=sel&&quad(sel);$('pickok').style.background=q?rgb(Q[q].c):'';$('pickok').style.color=q?rgb(Q[q].d):'';
@@ -375,7 +386,7 @@ function ask(h,p,btns){$('askh').textContent=h;$('askp').textContent=p;$('askb')
 // Nach Mitternacht bis 3 Uhr öffnet sich noch der Vortag, damit der Abendeintrag richtig landet.
 const start=()=>new Date().getHours()<3?add(today(),-1):today();
 let cur=start(), opened=today(), view='day';
-$('groups').innerHTML=G.map(g=>`<div class="g" role="group" aria-label="${g.t}"><h2>${g.i||''}${g.t}</h2><div class="opts${g.two?' two':''}">${g.o.map(([v,t],i)=>`<button type="button" class="opt" data-g="${g.k}" data-i="${i}">${t}</button>`).join('')}</div>${g.k==='a'?`<div id="lead" hidden><p>Wie viele Tage vorher war es klar?</p><div class="row">${LEADS.map(n=>`<button type="button" class="opt" data-l="${n}">${n}</button>`).join('')}<div class="long">${LONG.map(([n,t])=>`<button type="button" class="opt" data-l="${n}">${t}</button>`).join('')}</div></div></div><div id="late" role="group" aria-labelledby="lateq" hidden><p id="lateq"></p><div class="opts two">${LATE.map(([v,t])=>`<button type="button" class="opt" data-t="${v}">${t}</button>`).join('')}</div></div><div id="bond" role="group" aria-label="Wie verbunden hast du dich gefühlt, von 0 bis 10"><p>Wie verbunden hast du dich gefühlt?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-b="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`:''}${g.k==='sleep'?`<div id="rec"><label for="recn">Erholung laut Band</label><span><input type="number" id="recn" inputmode="numeric" min="0" max="100" placeholder="–"> %</span></div>`:''}</div>`).join('');
+$('groups').innerHTML=G.map(g=>`<div class="g" role="group" aria-label="${g.t}"><h2>${g.i||''}${g.t}</h2><div class="opts${g.two?' two':''}">${(g.k==='work'?g.o.slice(0,2):g.o).map(([v,t],i)=>`<button type="button" class="opt" data-g="${g.k}" data-i="${i}">${t}</button>`).join('')}</div>${g.k==='a'?`<div id="lead" hidden><p>Wie viele Tage vorher war es klar?</p><div class="row">${LEADS.map(n=>`<button type="button" class="opt" data-l="${n}">${n}</button>`).join('')}<div class="long">${LONG.map(([n,t])=>`<button type="button" class="opt" data-l="${n}">${t}</button>`).join('')}</div></div></div><div id="late" role="group" aria-labelledby="lateq" hidden><p id="lateq"></p><div class="opts two">${LATE.map(([v,t])=>`<button type="button" class="opt" data-t="${v}">${t}</button>`).join('')}</div></div><div id="bond" role="group" aria-label="Wie verbunden hast du dich gefühlt, von 0 bis 10"><p>Wie verbunden hast du dich gefühlt?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-b="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`:''}${g.k==='sleep'?`<div id="rec"><label for="recn">Erholung laut Band</label><span><input type="number" id="recn" inputmode="numeric" min="0" max="100" placeholder="–"> %</span></div>`:''}${g.k==='work'?'<div class="opts" id="hard" hidden><button type="button" class="opt" data-h>Er war anstrengend</button></div>':''}</div>`).join('')+`<div class="g" id="mind" role="group" aria-labelledby="mindq"><h2 id="mindq">Wie achtsam war ich heute?</h2><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-z="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`;
 $('prev').innerHTML=$('mprev').innerHTML=$('pprev').innerHTML=I.left;$('next').innerHTML=$('mnext').innerHTML=$('pnext').innerHTML=I.right;
 const fmt=(d,o)=>d.toLocaleDateString('de-DE',o);
 function day(){
@@ -390,6 +401,9 @@ function day(){
   $('lead').hidden=d.a!=='ok';$('late').hidden=!fell(d);$('lateq').textContent=`Wie lange vorher wurde ${d.a==='off'?'abgesagt':'verschoben'}?`;
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',d.late===b.dataset.t));
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',d.lead!==undefined&&leadStep(d.lead)===+b.dataset.l));
+  const wd=d.work==='day'||d.work==='hard';document.querySelector('[data-g=work][data-i="1"]').setAttribute('aria-pressed',wd);
+  $('hard').hidden=!wd;document.querySelector('[data-h]').setAttribute('aria-pressed',d.work==='hard');
+  document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',d.mind===+b.dataset.z));
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',d.bond===+b.dataset.b));
   if(document.activeElement!==$('recn'))$('recn').value=d.rec??'';
   if(document.activeElement!==$('note')||$('note').dataset.k!==cur)$('note').value=d.note||'';
@@ -399,8 +413,10 @@ const grow=()=>{const n=$('note');n.style.height='auto';n.style.height=n.scrollH
 $('groups').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.g){const g=G.find(g=>g.k===b.dataset.g),v=g.o[b.dataset.i][0];
-    edit(cur,d=>{if(d[g.k]===v)delete d[g.k];else d[g.k]=v;if(d.a!=='ok')delete d.lead;if(!fell(d))delete d.late})}
+    edit(cur,d=>{if(d[g.k]===v||(v==='day'&&d.work==='hard'))delete d[g.k];else d[g.k]=v;if(d.a!=='ok')delete d.lead;if(!fell(d))delete d.late})}
   else if(b.dataset.t){const v=b.dataset.t;edit(cur,d=>{if(d.late===v)delete d.late;else d.late=v})}
+  else if('h'in b.dataset)edit(cur,d=>{d.work=d.work==='hard'?'day':'hard'});
+  else if(b.dataset.z){const n=+b.dataset.z;edit(cur,d=>{if(d.mind===n)delete d.mind;else d.mind=n})}
   else if(b.dataset.b){const n=+b.dataset.b;edit(cur,d=>{if(d.bond===n)delete d.bond;else d.bond=n})}
   else if(b.dataset.l){const n=+b.dataset.l;edit(cur,d=>{if(d.lead!==undefined&&leadStep(d.lead)===n)delete d.lead;else d.lead=n})}
   day()});
@@ -429,7 +445,7 @@ $('ask').querySelector('form').addEventListener('submit',e=>e.preventDefault());
 let cm=cur.slice(0,7);
 const shiftM=(m,n)=>{const[y,x]=m.split('-').map(Number);return key(new Date(y,x-1+n,1,12)).slice(0,7)};
 const marks=d=>[d.a&&d.a!=='none'&&`<em>P${I[d.a]}</em>`,d.contact&&I.contact,d.kid&&I.kid,d.sleep==='bad'&&I.bad,d.work==='day'&&I.work,d.work==='hard'&&I.hard].filter(Boolean).join('');
-const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[])].join(', ');
+const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.mind!==undefined?[`achtsam ${d.mind} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[])].join(', ');
 function cal(){
   const[y,m]=cm.split('-').map(Number),first=new Date(y,m-1,1,12),n=new Date(y,m,0).getDate(),t=today();
   $('mname').textContent=fmt(first,{month:'long',year:'numeric'});$('mnext').disabled=cm>=t.slice(0,7);
@@ -440,7 +456,7 @@ function cal(){
     h+=`<button type="button" class="day${k===t?' today':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b>${i}</b><span class="ic">${d?marks(d):''}</span></button>`}
   $('cal').innerHTML=h;
 }
-$('key').innerHTML=[[`<em>P${I.ok}</em>`,'Treffen wie geplant'],[`<em>P${I.moved}</em>`,'Treffen verschoben'],[`<em>P${I.off}</em>`,'Treffen abgesagt'],[I.contact,'Kontakt zu anderen'],[I.kid,'Familienzeit'],[I.bad,'schlecht geschlafen'],[I.work,'Arbeitstag'],[I.hard,'anstrengend']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
+$('key').innerHTML=[[`<em>P${I.ok}</em>`,'Treffen wie geplant'],[`<em>P${I.moved}</em>`,'Treffen verschoben'],[`<em>P${I.off}</em>`,'Treffen abgesagt'],[I.contact,'Kontakt zu anderen'],[I.kid,'Familienzeit'],[I.bad,'schlecht geschlafen'],[I.work,'Arbeitstag'],[I.hard,'anstrengender Arbeitstag']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
 $('cal').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){cur=b.dataset.k;show('day')}};
 $('mprev').onclick=()=>{cm=shiftM(cm,-1);cal()};$('mnext').onclick=()=>{cm=shiftM(cm,1);cal()};
 
@@ -514,7 +530,8 @@ function stat(){
   if(M.length){
     const E=L.filter(d=>d.rec!==undefined),name=v=>v===true?'mit':v===false?'ohne':null;
     const c=G.filter(g=>g.k!=='a').map(g=>block((g.i||'')+g.t,g.o.map(([v,t])=>[name(v)||t,M.filter(d=>d[g.k]===v)]))
-      +(g.k==='sleep'?block(I.sleep+'Erholung laut Band'+(E.length?`, Ø ${nf(avg(E.map(d=>d.rec)))} %`:''),[[0,33],[34,66],[67,100]].map(([x,y])=>[`${x} bis ${y} %`,E.filter(d=>d.rec>=x&&d.rec<=y)])):'')).join('');
+      +(g.k==='sleep'?block(I.sleep+'Erholung laut Band'+(E.length?`, Ø ${nf(avg(E.map(d=>d.rec)))} %`:''),[[0,33],[34,66],[67,100]].map(([x,y])=>[`${x} bis ${y} %`,E.filter(d=>d.rec>=x&&d.rec<=y)])):'')).join('')
+      +(Z=>block('Achtsamkeit'+(Z.length?`, Ø ${nf(avg(Z.map(d=>d.mind)),1)} von 10`:''),[[0,3],[4,6],[7,10]].map(([x,y])=>[`${x} bis ${y}`,Z.filter(d=>d.mind>=x&&d.mind<=y)])))(L.filter(d=>d.mind!==undefined));
     if(c)h+=`<div style="margin-top:28px"><h2>Was sonst mit der Stimmung zusammenhängt</h2>${T.length?'':hint}${c}</div>`}
   $('stat').innerHTML=h;
 }
