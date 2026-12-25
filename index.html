@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stimmungstagebuch</title>
+<meta name="claude:search" content="Ein ruhiges Stimmungstagebuch fürs iPhone. Man tippt auf ein farbiges Feld (angenehm/unangenehm, viel/wenig Energie), ergänzt Notiz, Schlaf, Arbeit und Kontakte und sieht Monatskalender und Auswertung. Mood tracker, mood meter, valence arousal. Daten bleiben im Browser, mit JSON-Sicherung.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stimmung">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f4f6;--line:#e6e6ea;--ink:#17181c;--dim:#6a6c75;--on:#17181c;--onink:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111215;--soft:#1e2025;--line:#2c2e35;--ink:#f2f2f4;--dim:#a0a2ac;--on:#f2f2f4;--onink:#111215}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111215;--soft:#1e2025;--line:#2c2e35;--ink:#f2f2f4;--dim:#a0a2ac;--on:#f2f2f4;--onink:#111215}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #3b82c4;outline-offset:2px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.022em}
+h2{font-size:16px;margin:0 0 12px;font-weight:600;letter-spacing:-.006em;display:flex;align-items:center;gap:8px}
+p{margin:0}.dim{color:var(--dim);font-size:14px}
+.g{margin-top:36px}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i .f{fill:currentColor}
+.head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;min-height:68px}
+.head button{height:48px;border-radius:12px;display:grid;place-items:center}
+.head button:disabled{opacity:.25}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+.opts.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.opt{min-height:48px;padding:6px;border-radius:14px;line-height:1.2;font-size:16px;transition:background-color .18s}
+.opt[aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:600}
+.wide{width:100%;min-height:54px;border-radius:18px;background:var(--soft);font-weight:550;padding:8px 14px}
+.main{background:var(--on);color:var(--onink)}
+.text{min-height:44px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+textarea,input[type=password],input[type=number],input[type=time],input[type=date]{width:100%;border:1.5px solid transparent;border-radius:18px;background:var(--soft);padding:14px 16px;font-size:16px;min-height:52px;-webkit-appearance:none;appearance:none}
+textarea{resize:none;min-height:96px;display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{min-height:58px;font-size:13px;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:3px}
+nav button[aria-current=page]{color:var(--ink);font-weight:650}
+nav svg.i{width:23px;height:23px;stroke-width:1.5}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;margin:8px auto 0}
+.four button{aspect-ratio:1;border-radius:50%;font-weight:600;line-height:1.25;font-size:16px;padding:14px;transition:transform .18s}
+.four button:active{transform:scale(.96)}
+.feel{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 0 4px}
+.feel .shape{width:104px;height:104px;margin:14px 0 20px}
+.shape.red{border-radius:26px;transform:rotate(45deg) scale(.84)}.shape.yellow{border-radius:50%}.shape.green{border-radius:6px 70% 6px 70%}.shape.blue{border-radius:50% 6px 50% 50%;transform:rotate(-45deg) scale(.9)}
+.feel .t{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.022em}.feel .t mark{padding:0 .28em .06em;border-radius:.36em;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.feel .t button{padding:0 .28em .06em;border-radius:.36em;font-weight:700;letter-spacing:inherit;line-height:1.15;margin-top:6px}.feel .t button::after{content:'×';font-weight:400;margin-left:.22em;opacity:.7}
+.feel .x{color:var(--dim);max-width:32ch;margin-top:6px}
+.feel .b{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:6px 4px}
+.ax.c{justify-content:center}
+.say{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.more{display:flex;flex-wrap:wrap;gap:8px}
+.more button{min-height:46px;padding:6px 16px;border-radius:23px;background:var(--soft)}
+.more button[data-m]{display:flex;align-items:center;gap:8px}
+.dot{width:16px;height:16px;border-radius:50%;flex:none;display:inline-block}
+#lead,#late,#bond{margin-top:16px}#lead p,#late p,#bond p{margin-bottom:8px}
+#bond .row{grid-template-columns:repeat(6,1fr)}#bond .ax{padding-bottom:0}
+#lead .row,#bond .row{display:grid;gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+#lead .long{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#lead .long .opt{font-size:15px;padding:6px 0;letter-spacing:-.01em}
+#lead .row{grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+#rec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#rec span{display:flex;align-items:center;gap:8px}#recn{width:92px;text-align:center;padding:6px 10px;min-height:48px}#recn:not(:placeholder-shown){background:var(--on);color:var(--onink);font-weight:600}
+#note:focus{border-color:var(--ink)}
+#frame{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<p id="frame" hidden><b>Testansicht.</b> Zum Ausprobieren. Für echte Einträge die Dateien auf eigenem Webspace nutzen, hier können Daten verloren gehen.</p>
+<p id="fail" role="alert" hidden></p>
+
+<section id="v-day">
+  <div class="head"><button id="prev" aria-label="Tag zurück"></button><div><h1 id="dname"></h1><p class="dim" id="ddate"></p></div><button id="next" aria-label="Tag vor"></button></div>
+  <div id="mood" aria-live="polite"></div>
+
+  <div class="g" style="margin-top:12px"><div class="more" id="more"></div></div>
+  <div id="groups"></div>
+  <div class="g"><h2><label for="note">Notiz</label></h2><textarea id="note" rows="3" placeholder="Was war heute?"></textarea></div>
+  <p class="dim" style="margin-top:14px">Alles wird sofort gespeichert. Nur die Stimmung zählt, der Rest ist freiwillig.</p>
+</section>
+
+<section id="v-cal" hidden>
+<style>
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wk{font-size:13px;color:var(--dim);text-align:center;margin:8px 0 6px}
+.day{min-height:66px;border-radius:15px;background:var(--soft);padding:7px 5px 5px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.day b{font-size:14px;line-height:1.15;font-weight:600;padding-left:2px}
+.day.today{outline:2px solid var(--ink);outline-offset:1.5px}
+.day:disabled{background:none;color:var(--dim);opacity:.6;cursor:default}
+.day:disabled b{font-weight:400}
+.ic{display:flex;flex-wrap:wrap;gap:1px 2px;align-items:center}
+.ic svg.i{width:12px;height:12px;stroke-width:2.2}
+.ic em{display:inline-flex;align-items:center;font:700 11px/12px -apple-system,sans-serif}
+.key{color:var(--dim);display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;font-size:14px}
+.key div{display:flex;align-items:center;gap:8px}
+.key em{display:inline-flex;align-items:center;font:700 15px/1 -apple-system,sans-serif}
+.key svg.i{width:17px;height:17px}
+</style>
+  <div class="head"><button id="mprev" aria-label="Monat zurück"></button><h1 id="mname"></h1><button id="mnext" aria-label="Monat vor"></button></div>
+  <div class="wk"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+  <div class="cal" id="cal"></div>
+  <div class="key" id="key"></div>
+</section>
+
+<section id="v-stat" hidden>
+<style>
+.bar{display:flex;height:14px;gap:3px}
+.bar i{display:block;height:100%;border-radius:4px}.bar i:first-child{border-radius:7px 4px 4px 7px}.bar i:last-child{border-radius:4px 7px 7px 4px}.bar i:only-child{border-radius:7px}
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin-bottom:12px}
+.line .bar{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px}
+.plot{position:relative;height:210px;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:3px;border-radius:24px;overflow:hidden;margin-bottom:6px}
+.plot i{border-radius:5px}.plot b{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid var(--bg)}
+.big{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.big b{font-size:52px;line-height:1;font-weight:700;letter-spacing:-.04em}
+.cmp{margin-top:18px}.cmp h3{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center;font-weight:600}
+.cmp .r{margin-bottom:12px}.cmp .r p{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.cmp .few{opacity:.6}
+#free{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#free label{font-size:14px;color:var(--dim)}
+</style>
+  <div class="opts" id="pk" style="margin-top:8px"></div>
+  <div class="head" id="phead"><button id="pprev" aria-label="Zeitraum zurück"></button><h1 id="pname"></h1><button id="pnext" aria-label="Zeitraum vor"></button></div>
+  <div id="free" hidden><label>von<input type="date" id="from"></label><label>bis<input type="date" id="to"></label></div>
+  <div class="opts" id="wide" role="group" aria-label="Welche Einträge zählen" style="margin-top:12px"></div>
+  <p class="dim" id="wideh" style="margin-top:8px" hidden>Pro Tag zählt der Durchschnitt aus Haupteintrag und Zwischeneinträgen.</p>
+  <div id="stat"></div>
+</section>
+
+<section id="v-data" hidden>
+  <div class="head" style="grid-template-columns:1fr"><h1>Sicherung</h1></div>
+  <p id="info" style="margin:6px 0 18px"></p>
+  <button class="wide main" id="exp">Sicherung exportieren</button>
+  <button class="wide" id="impb" style="margin-top:10px">Sicherung importieren</button>
+  <input type="file" id="imp" accept=".json,application/json" hidden>
+  <div id="copybox" hidden style="margin-top:14px"><p class="dim" style="margin-bottom:8px">Hier ist kein Datei-Download möglich. Du kannst die Sicherung als Text kopieren.</p><textarea id="copyt" readonly rows="4" aria-label="Sicherung als Text"></textarea><button class="wide" id="copyb" style="margin-top:8px">Text kopieren</button></div>
+  <div class="g"><h2>Gut zu wissen</h2>
+  <p>Deine Einträge liegen nur auf diesem Gerät. Wenn du das Symbol vom Home-Bildschirm löschst oder die Websitedaten entfernst, sind sie weg. Exportiere deshalb ab und zu, zum Beispiel einmal im Monat.</p>
+  <p style="margin-top:10px">Die Sicherungsdatei ist mit deinem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen, auch nicht von dir. Bewahre es deshalb gut auf, zum Beispiel in der Passwörter-App.</p></div>
+  <button class="text" id="pwch" style="margin-top:20px;display:block" hidden>Passwort für Sicherungen ändern</button>
+  <button class="text" id="wipe" style="margin-top:8px">Alle Einträge löschen</button>
+</section>
+</main>
+
+<nav aria-label="Ansichten"><div id="nav"></div></nav>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(480px,100vw);max-width:100vw;margin:auto auto 0;border-radius:30px 30px 0 0;max-height:94dvh;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:grid;gap:12px}
+.mbox .four{max-width:260px;margin-top:0;width:100%}.mbox .four button{font-size:14px;padding:8px}.mbox .feel{padding:0}.mbox .feel .shape{width:64px;height:64px;margin:8px 0 12px}.mbox .feel .t{font-size:24px}
+#pick{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden}
+#pick[open]{display:flex;flex-direction:column}
+#pick .top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px}
+#pick .top button{height:48px;display:grid;place-items:center}#pick .top h1{font-size:20px}
+#pscr{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;position:relative}#pscr::-webkit-scrollbar{display:none}
+#pmap{position:relative}
+#pmap button{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;font-weight:600;line-height:1.1;letter-spacing:-.01em;will-change:transform}
+#pmap button:disabled{opacity:.25}
+#pmap button[aria-pressed=true]{border-radius:30px;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink);z-index:1}
+#pinfo{border-top:1px solid var(--line);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:12px;width:100%;max-width:480px;margin:auto;min-height:166px;align-content:space-between}
+#pinfo b{font-size:20px;display:block}
+@media(min-width:600px){dialog{margin:auto;border-radius:24px}}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);max-width:448px;margin:auto;background:var(--on);color:var(--onink);border-radius:18px;padding:6px 8px 6px 18px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6}
+#toast button{min-height:44px;padding:0 12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+</style>
+<dialog id="mdlg" aria-labelledby="mh"><form>
+  <h1 id="mh">Wie geht es dir gerade?</h1>
+  <div class="mbox" id="mmood" aria-live="polite"></div>
+  <div style="display:grid;grid-template-columns:120px 1fr;gap:8px"><input type="time" id="mtime" aria-label="Uhrzeit"><input id="mnote" type="text" placeholder="Stichwort (optional)" aria-label="Stichwort" autocomplete="off" style="width:100%;border:1.5px solid transparent;border-radius:18px;background:var(--soft);padding:13px 16px;min-height:52px"></div>
+  <button type="submit" class="wide main" id="msave">Speichern</button>
+  <div style="display:flex;justify-content:space-between"><button type="button" class="text" id="mcancel">Abbrechen</button><button type="button" class="text" id="mdel">Löschen</button></div>
+</form></dialog>
+<dialog id="pick" aria-labelledby="pickh">
+  <div class="top"><button type="button" id="pickx" aria-label="Zurück"></button><h1 id="pickh">Welches Gefühl passt?</h1><span></span></div>
+  <div id="pscr"><div id="pmap"></div></div>
+  <div id="pinfo"><p id="ptext" aria-live="polite"></p><button type="button" class="wide main" id="pickok">Übernehmen</button></div>
+</dialog>
+<dialog id="ask" aria-labelledby="askh"><form>
+  <h1 id="askh"></h1><p id="askp"></p><div id="askb" style="display:grid;gap:10px"></div>
+</form></dialog>
+<dialog id="pw" aria-labelledby="pwh"><form>
+  <h1 id="pwh"></h1><p id="pwp"></p>
+  <input type="text" name="username" autocomplete="username" value="Stimmungstagebuch" hidden>
+  <input type="password" id="pw1" aria-label="Passwort" placeholder="Passwort" autocapitalize="off">
+  <input type="password" id="pw2" aria-label="Passwort wiederholen" placeholder="Passwort wiederholen" autocomplete="new-password" autocapitalize="off">
+  <p id="pwe" role="alert" style="font-weight:600" hidden></p>
+  <button type="submit" class="wide main" id="pwok"></button>
+  <button type="button" class="text" id="pwno">Abbrechen</button>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">Rückgängig</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), KEY='stimmungstagebuch.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const svg=(p)=>`<svg class="i" viewBox="0 0 20 20" aria-hidden="true">${p}</svg>`;
+const I={
+  left:svg('<path d="M12.5 4 6.5 10l6 6"/>'),right:svg('<path d="m7.5 4 6 6-6 6"/>'),
+  ok:svg('<path d="m4 10.5 4 4 8-9"/>'),moved:svg('<path d="M3 10h13M11 5l5 5-5 5"/>'),off:svg('<path d="m5 5 10 10M15 5 5 15"/>'),
+  contact:svg('<circle cx="7" cy="6.5" r="3"/><path d="M1.5 17c0-3.500 2.500-5.500 5.500-5.500s5.500 2 5.500 5.500M13 3.800a3 3 0 0 1 0 5.400M15 12c2 .8 3.500 2.500 3.500 5"/>'),
+  kid:svg('<path d="M10 16.500S2.500 12 2.500 7.200A3.800 3.800 0 0 1 10 5.800a3.800 3.800 0 0 1 7.500 1.400C17.500 12 10 16.500 10 16.500Z"/>'),
+  sleep:svg('<path d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12Z"/>'),
+  bad:svg('<path class="f" d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12Z"/>'),
+  work:svg('<rect x="2.500" y="6.500" width="15" height="10" rx="2"/><path d="M7 6.500V4h6v2.500"/>'),
+  hard:svg('<rect class="f" x="2.500" y="6.500" width="15" height="10" rx="2"/><path d="M7 6.500V4h6v2.500"/>'),
+  day:svg('<circle cx="10" cy="10" r="7.500"/><path d="M10 2.500v15M2.500 10h15"/>'),
+  cal:svg('<rect x="2.500" y="4" width="15" height="13.500" rx="2.500"/><path d="M2.500 8.500h15M6.500 2v3.500M13.500 2v3.500"/>'),
+  stat:svg('<path d="M4 17V11M10 17V4M16 17V8"/>'),
+  data:svg('<path d="M10 2.500v9.500M6 8.500l4 4 4-4M3 14v3.500h14V14"/>')};
+// c = satt, lo = zart (hell, dunkel), d/l = Schrift auf hellem bzw. dunklem Grund
+const Q={
+  red:{c:[240,118,100],lo:[[253,234,229],[58,34,33]],d:[52,8,3],l:[255,226,220],n:'Rot',t:'aktiviert, unangenehm'},
+  yellow:{c:[250,197,84],lo:[[255,246,221],[56,47,28]],d:[42,28,0],l:[255,240,204],n:'Gelb',t:'aktiviert, angenehm'},
+  blue:{c:[112,154,226],lo:[[231,239,252],[30,40,60]],d:[7,18,48],l:[221,232,253],n:'Blau',t:'ruhig, unangenehm'},
+  green:{c:[92,188,152],lo:[[226,245,236],[26,50,43]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
+const QS=['red','yellow','blue','green'];
+const G=[
+  {k:'a',t:'Partnerinnenzeit',two:1,o:[['none','keine'],['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']]},
+  {k:'contact',t:'Kontakt zu anderen Menschen',i:I.contact,o:[[true,'ja'],[false,'nein']]},
+  {k:'kid',t:'Familienzeit',i:I.kid,o:[[true,'ja'],[false,'nein']]},
+  {k:'sleep',t:'Schlaf',i:I.sleep,o:[['good','gut'],['mid','mittel'],['bad','schlecht']]},
+  {k:'work',t:'Arbeit',i:I.work,o:[['off','kein Arbeitstag'],['day','Arbeitstag'],['hard','anstrengend']]}];
+// Wie kurzfristig verschoben oder abgesagt wurde
+const LATE=[['same','am selben Tag'],['one','1 Tag vorher'],['days','2 bis 6 Tage vorher'],['week','ab 7 Tage vorher']];
+const fell=d=>d.a==='moved'||d.a==='off';
+// Vorlauf bei „wie geplant“: 0 bis 7 Tage genau, darüber in Stufen (gespeichert als 8, 15, 31)
+const LEADS=[0,1,2,3,4,5,6,7],LONG=[[8,'über 1 Woche'],[15,'über 2 Wochen'],[31,'über 1 Monat']];
+const leadStep=n=>LEADS.includes(n)?n:n>30?31:n>14?15:8;
+const leadText=n=>n<8?`${n} ${n===1?'Tag':'Tage'} vorher`:LONG.find(([v])=>v===leadStep(n))[1]+' vorher';
+
+/* ---------- Daten ---------- */
+const int=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b?Math.round(x):undefined;
+const okw=w=>typeof w==='string'&&/^[\p{L} -]{1,40}$/u.test(w);
+// Stimmung: v und e sind die Werte, w das Hauptgefühl, p bis zu zwei weitere Gefühle
+const pt=m=>{if(!m||int(m.v,-100,100)===undefined||int(m.e,-100,100)===undefined)return null;
+  const o={v:Math.round(m.v),e:Math.round(m.e)};if(okw(m.w))o.w=m.w;
+  const p=Array.isArray(m.p)?[...new Set(m.p.filter(w=>okw(w)&&w!==m.w))].slice(0,2):[];if(p.length)o.p=p;return o};
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const date=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const add=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date());
+function clean(raw){ // nimmt nur gültige Felder an
+  const days={};
+  if(!raw||typeof raw!=='object'||!raw.days||typeof raw.days!=='object')return null;
+  for(const[k,x]of Object.entries(raw.days)){
+    if(!/^\d{4}-\d\d-\d\d$/.test(k)||key(date(k))!==k||!x||typeof x!=='object')continue;
+    const o={};
+    if(pt(x.mood))o.mood=pt(x.mood);
+    for(const g of G)if(g.o.some(([v])=>v===x[g.k]))o[g.k]=x[g.k];
+    const l=int(x.lead,0,999);if(l!==undefined&&o.a&&o.a!=='none')o.lead=l;
+    if(fell(o)&&LATE.some(([v])=>v===x.late))o.late=x.late;
+    const b=int(x.bond,0,10);if(b!==undefined)o.bond=b;
+    const e=int(x.rec,0,100);if(e!==undefined)o.rec=e;
+    if(typeof x.note==='string'&&x.note.trim())o.note=x.note;
+    if(Array.isArray(x.more)){const m=x.more.filter(e=>pt(e)&&/^\d\d:\d\d$/.test(e.t)).map(e=>({t:e.t,...pt(e),...(typeof e.n==='string'&&e.n?{n:e.n}:{})}));if(m.length)o.more=m}
+    if(!Object.keys(o).length)continue;
+    o.u=Number.isFinite(x.u)?x.u:0;days[k]=o;
+  }
+  return{app:'stimmungstagebuch',version:1,exported:Number.isFinite(raw.exported)?raw.exported:0,days};
+}
+const empty=()=>({app:'stimmungstagebuch',version:1,exported:0,days:{}});
+let db=empty(), locked=false;
+function fail(t){$('fail').textContent=t;$('fail').hidden=!t;$('fail').style.cssText='border:2px solid #d65242;border-radius:14px;padding:12px 14px;margin-bottom:8px'}
+function load(){
+  try{const s=localStorage.getItem(KEY);if(!s){db=empty();return}
+    const c=clean(JSON.parse(s));if(!c)throw 0;db=c}
+  catch(e){let s=null;try{s=localStorage.getItem(KEY)}catch(_){}
+    if(s){locked=true;fail('Die gespeicherten Daten sind nicht lesbar. Es wird nichts überschrieben. Bitte importiere deine letzte Sicherung.')}
+    else fail('Dieser Browser erlaubt kein Speichern. Einträge gehen beim Schließen verloren. (Privater Modus?)')}
+}
+function save(){
+  if(locked)return false;
+  try{localStorage.setItem(KEY,JSON.stringify(db));fail('');return true}
+  catch(e){fail('Speichern hat nicht geklappt. Bitte exportiere jetzt eine Sicherung.');return false}
+}
+const has=d=>!!d&&Object.keys(d).some(k=>k!=='u');
+function edit(k,fn){const d={...(db.days[k]||{})};fn(d);d.u=Date.now();if(has(d))db.days[k]=d;else delete db.days[k];save()}
+
+/* ---------- Farbe ---------- */
+const quad=m=>m.e>=0?(m.v>=0?'yellow':'red'):(m.v>=0?'green':'blue');
+const force=m=>Math.min(1,Math.hypot(m.v,m.e)/141.4);
+let night=0;
+const mix=(q,p)=>Q[q].c.map((x,i)=>Math.round(Q[q].lo[night][i]+(x-Q[q].lo[night][i])*p));
+const rgb=c=>`rgb(${c.join(',')})`;
+const shade=m=>mix(quad(m),force(m));
+const lum=c=>{const l=c.map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]};
+const con=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x};
+const inkOn=(q,c)=>rgb(con(Q[q].d,c)>con(Q[q].l,c)?Q[q].d:Q[q].l);
+// Gefühle: 12 Zeilen von viel nach wenig Energie, je 12 Wörter von unangenehm nach angenehm.
+// Wörter und Erklärungen lassen sich frei ändern. Gespeicherte Einträge behalten ihr Wort.
+const STEP=[-93,-76,-59,-42,-25,-8,8,25,42,59,76,93];
+const FEEL=`wutentbrannt:Die Wut ist so stark, dass sie kaum zu halten ist.|panisch:Alles in dir schlägt Alarm.|entsetzt:Etwas ist schlimmer, als du es für möglich gehalten hast.|schockiert:Etwas hat dich plötzlich und heftig getroffen.|leidenschaftlich:Etwas brennt in dir und will nach außen.|überdreht:Du bist aufgedreht und findest keine Bremse.|überrascht:Etwas kam anders, als du erwartet hast.|ehrfürchtig:Du staunst über etwas, das größer ist als du.|beschwingt:Alles geht dir leicht von der Hand.|hingerissen:Etwas ist so schön, dass du nicht wegschauen kannst.|überglücklich:So viel Glück, dass es kaum hineinpasst.|euphorisch:Ein Hochgefühl, das dich fast abheben lässt.
+zornig:Eine Grenze wurde verletzt und alles in dir hält dagegen.|aufgebracht:Du bist empört und willst das nicht hinnehmen.|überfordert:Es ist mehr, als du gerade tragen kannst.|gestresst:Zu viel auf einmal und zu wenig Luft.|genervt:Kleinigkeiten gehen dir auf den Keks.|unter Druck:Du hast das Gefühl, liefern zu müssen.|aufgeregt:Dein Herz klopft, weil etwas Wichtiges ansteht.|entschlossen:Du hast dich entschieden und ziehst es durch.|erstaunt:Das hättest du nicht für möglich gehalten.|erfolgreich:Es hat geklappt und du weißt, warum.|inspiriert:Etwas hat in dir eine Idee geweckt.|gestärkt:Du merkst, dass du etwas bewirken kannst.
+wütend:Etwas ist nicht in Ordnung und du willst, dass es aufhört.|verängstigt:Etwas macht dir richtig Angst und du willst in Sicherheit.|ängstlich:Du fühlst dich bedroht, auch wenn noch nichts passiert ist.|beunruhigt:Du ahnst, dass etwas auf dich zukommt.|gereizt:Schon wenig reicht, um dich auf die Palme zu bringen.|rastlos:Du kommst nicht zur Ruhe und musst dich bewegen.|energiegeladen:Du hast Kraft und willst loslegen.|tatendurstig:Du kannst es kaum erwarten anzufangen.|produktiv:Du schaffst etwas weg und siehst, was entsteht.|begeistert:Etwas packt dich ganz und gar.|freudig:Die Freude steht dir ins Gesicht geschrieben.|stolz:Du hast etwas geschafft, das dir wichtig ist.
+eifersüchtig:Du hast Angst, jemanden oder deinen Platz zu verlieren.|bedroht:Etwas kommt dir gefährlich nah.|gekränkt:Etwas hat dich in deinem Wert getroffen.|zittrig:Die Anspannung ist bis in die Hände zu spüren.|außen vor:Du hast Angst, etwas zu verpassen.|verwirrt:Du bekommst es gerade nicht zusammen.|neugierig:Du willst mehr wissen oder ausprobieren.|motiviert:Du weißt, was du willst, und hast Lust, es zu tun.|gut gelaunt:Der Tag darf ruhig so weitergehen.|optimistisch:Du rechnest eher mit dem Guten.|fröhlich:Du bist heiter und lächelst leicht.|glücklich:Gerade ist es richtig schön.
+neidisch:Jemand hat etwas, das du auch gern hättest.|angewidert:Etwas stößt dich ab und du willst Abstand.|frustriert:Du gibst dir Mühe und kommst nicht weiter.|verlegen:Etwas ist dir unangenehm vor anderen.|besorgt:Deine Gedanken kreisen um etwas, das schiefgehen könnte.|angespannt:Dein Körper hält fest, als käme gleich etwas.|herausgefordert:Es ist schwer, aber genau das reizt dich.|fokussiert:Du bist bei einer Sache und der Rest wird leise.|engagiert:Du steckst Herz und Kraft in etwas.|selbstsicher:Du vertraust auf das, was du kannst.|lebendig:Du spürst dich und bist ganz da.|verliebt:Deine Gedanken wandern immer wieder zu einem Menschen.
+voller Groll:Du trägst jemandem etwas nach.|aufgewühlt:In dir ist vieles gleichzeitig in Bewegung.|verärgert:Etwas stört dich und lässt dich nicht los.|nervös:Du bist angespannt vor dem, was kommt.|ungeduldig:Es geht dir nicht schnell genug.|unwohl:Irgendetwas fühlt sich nicht richtig an.|sehnsüchtig:Du wünschst dir etwas von Herzen herbei.|erfreut:Etwas Kleines hat dir gutgetan.|verspielt:Du hast Lust auf Quatsch und Leichtigkeit.|vergnügt:Du hast Spaß, einfach so.|hoffnungsvoll:Du siehst einen guten Weg, auch wenn er noch offen ist.|am Ziel:Du hast erreicht, worauf du hingearbeitet hast.
+angeekelt:Etwas ist dir so zuwider, dass sich alles zusammenzieht.|gefangen:Du steckst fest und siehst keine Tür.|unsicher:Du weißt nicht recht, woran du bist.|ernüchtert:Die Hoffnung hat einen Dämpfer bekommen.|bedrückt:Etwas liegt schwer auf dir.|gelangweilt:Nichts zieht dich gerade an.|ruhig:In dir ist es still geworden.|wohl:Es passt gerade, so wie es ist.|verstanden:Jemand hat wirklich begriffen, wie es dir geht.|respektiert:Du wirst ernst genommen.|erfüllt:Was du tust oder erlebst, hat Sinn für dich.|selig:Ein stilles, tiefes Glück.
+gedemütigt:Jemand hat dich klein gemacht.|beschämt:Du möchtest dich am liebsten verstecken.|verloren:Dir fehlt gerade die Richtung.|enttäuscht:Du hattest auf etwas anderes gehofft.|so lala:Nicht richtig schlecht, aber auch nicht gut.|müde:Du brauchst Ruhe oder Schlaf.|nachdenklich:Etwas beschäftigt dich und braucht Zeit.|gut:Es ist alles in Ordnung.|anerkannt:Jemand sieht, was du leistest.|unterstützt:Du musst es nicht allein schaffen.|verbunden:Du fühlst dich jemandem nah.|geliebt:Du spürst, dass du jemandem viel bedeutest.
+verletzt:Jemand oder etwas hat dir wehgetan.|verletzlich:Du bist gerade dünnhäutig und ohne Schutz.|abgeschnitten:Du kommst an andere nicht heran.|verlassen:Jemand fehlt, auf den du gezählt hast.|traurig:Etwas fehlt oder ist verloren gegangen.|pessimistisch:Du rechnest eher damit, dass es schiefgeht.|locker:Kein Stress, alles kann, nichts muss.|entspannt:Dein Körper lässt los.|mitfühlend:Es berührt dich, wie es jemand anderem geht.|zugehörig:Du bist ein Teil davon.|wertgeschätzt:Du merkst, dass du anderen wichtig bist.|dankbar:Du merkst, dass dir etwas Gutes geschenkt wurde.
+schuldig:Du glaubst, etwas falsch gemacht zu haben.|betäubt:Gefühle kommen nur gedämpft bei dir an.|ausgeschlossen:Die anderen gehören zusammen und du nicht dazu.|ausgelaugt:Du hast lange mehr gegeben als bekommen.|entmutigt:Dir ist der Glaube an den nächsten Schritt abhandengekommen.|unbeteiligt:Du bist dabei, aber nicht wirklich da.|zugewandt:Du bist offen und freundlich für jemanden da.|einfühlsam:Du kannst spüren, was in anderen vorgeht.|behaglich:Warm, weich und gemütlich.|zufrieden:Es ist genug, so wie es ist.|angenommen:Du darfst sein, wie du bist.|berührt:Etwas geht dir nah, auf eine gute Art.
+niedergedrückt:Eine schwere Decke liegt auf allem.|hoffnungslos:Du kannst dir gerade nicht vorstellen, dass es besser wird.|fremd:Du passt gerade nirgends richtig hin.|einsam:Dir fehlt Nähe, vielleicht sogar unter Menschen.|wehmütig:Du denkst an etwas Schönes, das vorbei ist.|gleichgültig:Es ist dir egal, wie es ausgeht.|sanft:Du bist weich gestimmt, mit dir und mit anderen.|ausgeglichen:Nichts zerrt an dir, du bist in Balance.|friedlich:Du bist mit dir und der Welt im Einklang.|sicher:Du hast festen Boden unter den Füßen.|geborgen:Du fühlst dich sicher und gehalten.|gesegnet:Du siehst, wie viel Gutes in deinem Leben ist.
+elend:Es geht dir rundum schlecht.|verzweifelt:Du suchst einen Ausweg und findest keinen.|trübsinnig:Alles sieht grau aus.|ausgebrannt:Du bist seit Langem über deine Grenzen gegangen.|erschöpft:Deine Kraft ist für heute aufgebraucht.|hilflos:Du siehst nicht, was du tun könntest.|still:Du brauchst gerade keine Worte.|sorglos:Gerade musst du dich um nichts kümmern.|erleichtert:Eine Last ist von dir abgefallen.|beschenkt:Du hast etwas bekommen, das dir guttut.|im Reinen:Zwischen dir und den Dingen ist nichts mehr offen.|gelassen:Du lässt die Dinge kommen, ohne dich zu verlieren.`.split('\n').flatMap((l,y)=>l.split('|').map((c,x)=>{const[w,t]=c.split(':');return{w,t,v:STEP[x],e:-STEP[y],x,y}}));
+const near=m=>{const far=f=>Math.hypot(f.v-m.v,f.e-m.e);return FEEL.filter(f=>quad(f)===quad(m)).reduce((a,f)=>far(f)<far(a)?f:a)};
+// Einträge aus der Zeit des Farbfelds haben noch kein Wort, dann steht das nächstgelegene da.
+const words=m=>m.w||'ungefähr '+near(m).w;
+const feels=m=>[words(m),...(m.p||[])];
+const und=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' und '+l[l.length-1];
+function theme(){
+  night=lum(getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).map(Number))<.2?1:0;
+}
+const QT={red:'viel Energie, unangenehm',yellow:'viel Energie, angenehm',blue:'wenig Energie, unangenehm',green:'wenig Energie, angenehm'};
+const grad=q=>`linear-gradient(160deg,${rgb(mix(q,.45))},${rgb(mix(q,1))})`;
+// Zeigt vier Farbkreise oder, wenn gewählt, den Satz mit dem Gefühl.
+function moodBox(el,m,set,clear){
+  if(!m)el.innerHTML=`<div class="four">${['red','yellow','blue','green'].map(q=>`<button type="button" data-q="${q}" style="background:${grad(q)};color:${inkOn(q,mix(q,.7))}">${QT[q].replace(', ',',<br>')}</button>`).join('')}</div>`;
+  else{const q=quad(m),f=m.w&&FEEL.find(f=>f.w===m.w),ex=m.p||[];
+    el.innerHTML=`<div class="feel"><i class="shape ${q}" style="background:${grad(q)}" aria-hidden="true"></i><p class="t">Ich fühle mich <mark style="background:${rgb(shade(m))};color:${inkOn(q,shade(m))}">${esc(words(m))}</mark>${ex.map((w,i)=>{const g=FEEL.find(f=>f.w===w)||m,k=quad(g);return`${i===ex.length-1?' und ':', '}<button type="button" data-x="${i}" aria-label="${esc(w)} entfernen" style="background:${rgb(shade(g))};color:${inkOn(k,shade(g))}">${esc(w)}</button>`}).join('')}</p>${f&&!ex.length?`<p class="x">${f.t}</p>`:''}<div class="b"><button type="button" class="text" data-q="${q}">ändern</button>${ex.length<2?'<button type="button" class="text" data-more>+ weiteres Gefühl</button>':''}${clear?'<button type="button" class="text" data-c>entfernen</button>':''}</div></div>`}
+  el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if('c'in b.dataset)clear();
+    else if(b.dataset.x)set(pt({...m,p:m.p.filter((_,i)=>i!==+b.dataset.x)}));
+    else if('more'in b.dataset)pick(quad(m),m,n=>set(pt({...m,p:[...(m.p||[]),n.w]})),[m.w,...(m.p||[])]);
+    else pick(b.dataset.q,m,n=>set(pt({...n,p:m?.p})))};
+}
+
+/* ---------- Gefühl wählen ---------- */
+let sel=null,took=null;const PX=116,PY=102;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function pick(q,m,set,taken){
+  took=set;$('pickh').textContent=taken?'Was fühlst du noch?':'Welches Gefühl passt?';sel=!taken&&m?.w&&FEEL.find(f=>f.w===m.w)||null;
+  $('pmap').innerHTML=FEEL.map((f,i)=>{const k=quad(f);return`<button type="button" data-f="${i}"${taken?.includes(f.w)?' disabled':''} style="background:${rgb(shade(f))};color:${inkOn(k,shade(f))};font-size:${Math.min(16,192/f.w.length).toFixed(1)}px">${f.w}</button>`}).join('');
+  $('pick').showModal();
+  const s=$('pscr'),ox=s.clientWidth*.3+20,oy=s.clientHeight*.25+30;
+  $('pmap').style.width=ox*2+PX*11.5+'px';$('pmap').style.height=oy*2+PY*11+'px';
+  FEEL.forEach((f,i)=>{const b=$('pmap').children[i];f.px=ox+PX*(f.x+(f.y%2?.5:0));f.py=oy+PY*f.y;b.style.left=f.px+'px';b.style.top=f.py+'px'});
+  const c=sel||(m?near(m):FEEL.find(f=>f.x===(q==='red'||q==='blue'?2:9)&&f.y===(q==='red'||q==='yellow'?2:9)));
+  s.scrollTo(c.px-s.clientWidth/2,c.py-s.clientHeight/2);pdraw();lens();
+}
+function pdraw(){
+  [...$('pmap').children].forEach((b,i)=>b.setAttribute('aria-pressed',FEEL[i]===sel));
+  $('ptext').innerHTML=sel?`<b>${sel.w}</b>${sel.t}`:'<span class="dim">Wische durch die Gefühle und tippe eins an. Dann erfährst du, was es meint.</span>';
+  $('pickok').disabled=!sel;$('pickok').style.opacity=sel?1:.4;
+  const q=sel&&quad(sel);$('pickok').style.background=q?rgb(Q[q].c):'';$('pickok').style.color=q?rgb(Q[q].d):'';
+}
+// Blasen in der Mitte sind etwas größer als am Rand.
+let lq=0;
+function lens(){lq=0;if(calm.matches)return;const s=$('pscr'),x=s.scrollLeft+s.clientWidth/2,y=s.scrollTop+s.clientHeight/2;
+  FEEL.forEach((f,i)=>{const d=Math.hypot(f.px-x,f.py-y);$('pmap').children[i].style.transform=`scale(${(1.02-Math.min(1,d/420)*.26).toFixed(3)})`})}
+$('pscr').addEventListener('scroll',()=>{if(!lq)lq=requestAnimationFrame(lens)});
+$('pmap').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;sel=FEEL[b.dataset.f];pdraw();
+  const s=$('pscr');s.scrollTo({left:sel.px-s.clientWidth/2,top:sel.py-s.clientHeight/2,behavior:calm.matches?'auto':'smooth'})});
+$('pickok').onclick=()=>{if(!sel)return;$('pick').close();took({v:sel.v,e:sel.e,w:sel.w})};
+$('pickx').innerHTML=I.left;$('pickx').onclick=()=>$('pick').close();
+
+/* ---------- Hinweis mit Rückgängig ---------- */
+let tt;
+function toast(t,undo){const e=$('toast');e.children[0].textContent=t;e.children[1].hidden=!undo;e.children[1].onclick=()=>{undo();e.hidden=true;all()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?7000:3000)}
+const restoreDay=(k,old)=>()=>{if(old)db.days[k]={...old,u:Date.now()};else delete db.days[k];save()};
+function ask(h,p,btns){$('askh').textContent=h;$('askp').textContent=p;$('askb').innerHTML=btns.map(([t],i)=>`<button type="button" class="wide${i?'':' main'}">${esc(t)}</button>`).join('')+'<button type="button" class="text">Abbrechen</button>';
+  [...$('askb').children].forEach((b,i)=>b.onclick=()=>{$('ask').close();btns[i]?.[1]()});$('ask').showModal()}
+
+/* ---------- Tag ---------- */
+// Nach Mitternacht bis 3 Uhr öffnet sich noch der Vortag, damit der Abendeintrag richtig landet.
+const start=()=>new Date().getHours()<3?add(today(),-1):today();
+let cur=start(), opened=today(), view='day';
+$('groups').innerHTML=G.map(g=>`<div class="g" role="group" aria-label="${g.t}"><h2>${g.i||''}${g.t}</h2><div class="opts${g.two?' two':''}">${g.o.map(([v,t],i)=>`<button type="button" class="opt" data-g="${g.k}" data-i="${i}">${t}</button>`).join('')}</div>${g.k==='a'?`<div id="lead" hidden><p>Wie viele Tage vorher war es klar?</p><div class="row">${LEADS.map(n=>`<button type="button" class="opt" data-l="${n}">${n}</button>`).join('')}<div class="long">${LONG.map(([n,t])=>`<button type="button" class="opt" data-l="${n}">${t}</button>`).join('')}</div></div></div><div id="late" role="group" aria-labelledby="lateq" hidden><p id="lateq"></p><div class="opts two">${LATE.map(([v,t])=>`<button type="button" class="opt" data-t="${v}">${t}</button>`).join('')}</div></div><div id="bond" role="group" aria-label="Wie verbunden hast du dich gefühlt, von 0 bis 10"><p>Wie verbunden hast du dich gefühlt?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-b="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`:''}${g.k==='sleep'?`<div id="rec"><label for="recn">Erholung laut Band</label><span><input type="number" id="recn" inputmode="numeric" min="0" max="100" placeholder="–"> %</span></div>`:''}</div>`).join('');
+$('prev').innerHTML=$('mprev').innerHTML=$('pprev').innerHTML=I.left;$('next').innerHTML=$('mnext').innerHTML=$('pnext').innerHTML=I.right;
+const fmt=(d,o)=>d.toLocaleDateString('de-DE',o);
+function day(){
+  const d=db.days[cur]||{},t=today();
+  $('dname').textContent=cur===t?'Heute':cur===add(t,-1)?'Gestern':fmt(date(cur),{weekday:'long'});
+  $('ddate').textContent=fmt(date(cur),{weekday:'long',day:'numeric',month:'long',year:cur.slice(0,4)===t.slice(0,4)?undefined:'numeric'});
+  $('next').disabled=cur>=t;
+  moodBox($('mood'),d.mood,m=>{edit(cur,d=>d.mood=m);day();scrollTo(0,0)},()=>{const k=cur,old=db.days[k];edit(k,d=>delete d.mood);day();toast('Stimmung entfernt',restoreDay(k,old))});
+  const v=$('v-day').style,q=d.mood&&Q[quad(d.mood)];if(q){v.setProperty('--on',rgb(q.c));v.setProperty('--onink',rgb(q.d))}else{v.removeProperty('--on');v.removeProperty('--onink')}
+  $('more').innerHTML=(d.more||[]).map((m,i)=>`<button type="button" data-m="${i}" aria-label="Zwischeneintrag ${esc(m.t)} bearbeiten"><i class="dot" style="background:${rgb(shade(m))}"></i>${esc(m.t)}${(t=>t?' '+esc(t.length>26?t.slice(0,25)+'…':t):'')([m.w&&und(feels(m)),m.n].filter(Boolean).join(' · '))}</button>`).join('')+'<button type="button" id="addm">+ Zwischeneintrag</button>';
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',d[b.dataset.g]===G.find(g=>g.k===b.dataset.g).o[b.dataset.i][0]));
+  $('lead').hidden=d.a!=='ok';$('late').hidden=!fell(d);$('lateq').textContent=`Wie lange vorher wurde ${d.a==='off'?'abgesagt':'verschoben'}?`;
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',d.late===b.dataset.t));
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',d.lead!==undefined&&leadStep(d.lead)===+b.dataset.l));
+  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',d.bond===+b.dataset.b));
+  if(document.activeElement!==$('recn'))$('recn').value=d.rec??'';
+  if(document.activeElement!==$('note')||$('note').dataset.k!==cur)$('note').value=d.note||'';
+  $('note').dataset.k=cur;grow();
+}
+const grow=()=>{const n=$('note');n.style.height='auto';n.style.height=n.scrollHeight+4+'px'};
+$('groups').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.g){const g=G.find(g=>g.k===b.dataset.g),v=g.o[b.dataset.i][0];
+    edit(cur,d=>{if(d[g.k]===v)delete d[g.k];else d[g.k]=v;if(d.a!=='ok')delete d.lead;if(!fell(d))delete d.late})}
+  else if(b.dataset.t){const v=b.dataset.t;edit(cur,d=>{if(d.late===v)delete d.late;else d.late=v})}
+  else if(b.dataset.b){const n=+b.dataset.b;edit(cur,d=>{if(d.bond===n)delete d.bond;else d.bond=n})}
+  else if(b.dataset.l){const n=+b.dataset.l;edit(cur,d=>{if(d.lead!==undefined&&leadStep(d.lead)===n)delete d.lead;else d.lead=n})}
+  day()});
+$('recn').addEventListener('input',()=>{const s=$('recn').value,n=s===''?undefined:int(+s,0,100);edit(cur,d=>{if(n===undefined)delete d.rec;else d.rec=n})});
+$('recn').addEventListener('blur',()=>setTimeout(day));
+$('note').addEventListener('input',()=>{const v=$('note').value;edit($('note').dataset.k,d=>{if(v.trim())d.note=v;else delete d.note});grow()});
+const go=k=>{document.activeElement?.blur();cur=k;day()};
+$('prev').onclick=()=>go(add(cur,-1));$('next').onclick=()=>go(add(cur,1));
+
+/* ---------- Zwischeneintrag ---------- */
+let mm=null,mi=-1,touched=false;
+const now=()=>new Date().toTimeString().slice(0,5);
+function mdraw(){moodBox($('mmood'),mm,m=>{mm=m;mdraw()});$('msave').disabled=!mm;$('msave').style.opacity=mm?1:.4}
+$('more').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  mi=b.dataset.m===undefined?-1:+b.dataset.m;const m=mi<0?null:db.days[cur].more[mi];
+  mm=m&&pt(m);touched=!!m;$('mtime').value=m?m.t:now();$('mnote').value=m?.n||'';$('mdel').hidden=mi<0;mdraw();$('mdlg').showModal()});
+$('mtime').addEventListener('input',()=>touched=true);
+$('mdlg').querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();if(!mm)return;
+  const n=$('mnote').value.trim(),e={t:touched&&$('mtime').value||now(),...mm,...(n?{n}:{})};
+  edit(cur,d=>{const l=[...(d.more||[])];if(mi<0)l.push(e);else l[mi]=e;d.more=l.sort((a,b)=>a.t<b.t?-1:1)});$('mdlg').close();day()});
+$('mcancel').onclick=()=>$('mdlg').close();
+$('mdel').onclick=()=>{const k=cur,old=db.days[k];edit(k,d=>{d.more=d.more.filter((_,i)=>i!==mi);if(!d.more.length)delete d.more});$('mdlg').close();day();toast('Zwischeneintrag gelöscht',restoreDay(k,old))};
+$('ask').querySelector('form').addEventListener('submit',e=>e.preventDefault());
+
+/* ---------- Kalender ---------- */
+let cm=cur.slice(0,7);
+const shiftM=(m,n)=>{const[y,x]=m.split('-').map(Number);return key(new Date(y,x-1+n,1,12)).slice(0,7)};
+const marks=d=>[d.a&&d.a!=='none'&&`<em>P${I[d.a]}</em>`,d.contact&&I.contact,d.kid&&I.kid,d.sleep==='bad'&&I.bad,d.work==='day'&&I.work,d.work==='hard'&&I.hard].filter(Boolean).join('');
+const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[])].join(', ');
+function cal(){
+  const[y,m]=cm.split('-').map(Number),first=new Date(y,m-1,1,12),n=new Date(y,m,0).getDate(),t=today();
+  $('mname').textContent=fmt(first,{month:'long',year:'numeric'});$('mnext').disabled=cm>=t.slice(0,7);
+  let h='';
+  for(let i=1;i<=n;i++){const k=`${cm}-${String(i).padStart(2,'0')}`,d=db.days[k];let s='';
+    if(i===1)s+=`grid-column:${(first.getDay()+6)%7+1};`;
+    if(d?.mood){const c=shade(d.mood);s+=`background:${rgb(c)};color:${inkOn(quad(d.mood),c)};`}
+    h+=`<button type="button" class="day${k===t?' today':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b>${i}</b><span class="ic">${d?marks(d):''}</span></button>`}
+  $('cal').innerHTML=h;
+}
+$('key').innerHTML=[[`<em>P${I.ok}</em>`,'Treffen wie geplant'],[`<em>P${I.moved}</em>`,'Treffen verschoben'],[`<em>P${I.off}</em>`,'Treffen abgesagt'],[I.contact,'Kontakt zu anderen'],[I.kid,'Familienzeit'],[I.bad,'schlecht geschlafen'],[I.work,'Arbeitstag'],[I.hard,'anstrengend']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
+$('cal').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){cur=b.dataset.k;show('day')}};
+$('mprev').onclick=()=>{cm=shiftM(cm,-1);cal()};$('mnext').onclick=()=>{cm=shiftM(cm,1);cal()};
+
+/* ---------- Auswertung ---------- */
+let pk='q',pa=today().slice(0,7),free=[add(today(),-29),today()];
+$('pk').innerHTML=[['m','Monat'],['q','Quartal'],['y','Jahr'],['f','Frei']].map(([k,t])=>`<button type="button" class="opt" data-p="${k}">${t}</button>`).join('');
+function range(){
+  const[y,m]=pa.split('-').map(Number),end=(yy,mm)=>key(new Date(yy,mm,0,12)),p=n=>String(n).padStart(2,'0');
+  if(pk==='m')return[pa+'-01',end(y,m),fmt(date(pa+'-01'),{month:'long',year:'numeric'})];
+  if(pk==='q'){const q=Math.ceil(m/3);return[`${y}-${p(q*3-2)}-01`,end(y,q*3),`${q}. Quartal ${y}`]}
+  if(pk==='y')return[`${y}-01-01`,`${y}-12-31`,String(y)];
+  return[...free,''];
+}
+const nf=(x,d=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:0});
+const sg=x=>{const r=Math.round(x);return(r>0?'+':r<0?'−':'')+Math.abs(r)};
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const days=n=>n===1?'1 Tag':n+' Tage';
+const qbar=l=>`<div class="bar" aria-hidden="true">${QS.map(q=>[q,l.filter(d=>quad(d.mood)===q).length]).filter(x=>x[1]).map(([q,n])=>`<i style="flex:${n};background:${rgb(Q[q].c)}"></i>`).join('')}</div>`;
+const pct=(n,t)=>nf(n/t*100)+' %';
+// Nur Haupteinträge oder alle: Bei allen wird pro Tag gemittelt, damit jeder Tag gleich viel zählt.
+const WK='stimmungstagebuch.alle';let wide=false;try{wide=localStorage.getItem(WK)==='1'}catch(e){}
+$('wide').innerHTML=[['0','nur Haupteinträge'],['1','alle Einträge']].map(([k,t])=>`<button type="button" class="opt" data-w="${k}">${t}</button>`).join('');
+$('wide').onclick=ev=>{const b=ev.target.closest('[data-w]');if(!b)return;wide=b.dataset.w==='1';try{localStorage.setItem(WK,wide?'1':'0')}catch(e){}stat()};
+const whole=d=>{const l=[d.mood,...(d.more||[])].filter(Boolean);return l.length?{...d,mood:{v:avg(l.map(m=>m.v)),e:avg(l.map(m=>m.e)),ws:l.flatMap(m=>[m.w,...(m.p||[])])}}:d};
+function stat(){
+  const[a,b,name]=range();
+  document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===pk));
+  $('phead').hidden=pk==='f';$('free').hidden=pk!=='f';$('pname').textContent=name;$('pnext').disabled=b>=today();
+  if(pk==='f'){if(document.activeElement!==$('from'))$('from').value=free[0];if(document.activeElement!==$('to'))$('to').value=free[1]}
+  document.querySelectorAll('[data-w]').forEach(e=>e.setAttribute('aria-pressed',wide===(e.dataset.w==='1')));$('wideh').hidden=!wide;
+  const DS=wide?Object.fromEntries(Object.entries(db.days).map(([k,d])=>[k,whole(d)])):db.days;
+  const L=Object.entries(DS).filter(([k])=>k>=a&&k<=b).map(x=>x[1]),M=L.filter(d=>d.mood);
+  if(!L.length){$('stat').innerHTML='<p style="padding:40px 0;text-align:center" class="dim">In diesem Zeitraum gibt es noch keine Einträge.</p>';return}
+  // Eine Zeile: Gruppe von Tagen mit Stimmung und, falls angegeben, Verbundenheit
+  const row=(t,all)=>{const l=all.filter(d=>d.mood);if(!l.length)return'';const c=l.filter(d=>d.bond!==undefined).map(d=>d.bond);
+    return`<div class="r${l.length<5?' few':''}"><p><span>${t} <span class="dim">${days(l.length)}${l.length<5?', wenig Daten':''}</span></span><span class="dim">angenehm <b style="color:var(--ink)">${sg(avg(l.map(d=>d.mood.v)))}</b> · Energie <b style="color:var(--ink)">${sg(avg(l.map(d=>d.mood.e)))}</b>${c.length?` · verbunden <b style="color:var(--ink)">${nf(avg(c),1)}</b>`:''}</span></p>${qbar(l)}</div>`};
+  const block=(t,rows)=>{const r=rows.map(([n,l])=>row(n,l)).join('');return r?`<div class="cmp"><h3>${t}</h3>${r}</div>`:''};
+  const hint='<p class="dim">Stimmung im Schnitt von −100 bis +100. Tage ohne Angabe zählen nicht mit. Unterschiede zeigen einen Zusammenhang, keine Ursache.</p>';
+
+  // Zählt Haupt- und weitere Gefühle, die häufigsten zuerst
+  const top=(l,n)=>{const c={};l.forEach(d=>d.mood&&(d.mood.ws||[d.mood.w,...(d.mood.p||[])]).filter(Boolean).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)};
+  const tops=(t,l)=>{const c=top(l,5);return c.length?`<p class="dim" style="margin-top:4px">${t}: ${c.map(([w,n])=>`${esc(w)} ${n}×`).join(', ')}</p>`:''};
+  let m='<div style="margin-top:28px"><h2>Stimmung</h2>';
+  if(M.length){m+=`<p class="dim" style="margin-bottom:10px">${days(M.length)} mit Stimmung, jeder Punkt ist ein Tag</p><div class="plot" aria-hidden="true">${QS.map(q=>`<i style="background:${rgb(mix(q,.12))}"></i>`).join('')}${M.map(d=>`<b style="left:${4+(d.mood.v+100)*.46}%;top:${5+(100-d.mood.e)*.45}%;background:${rgb(Q[quad(d.mood)].c)}"></b>`).join('')}</div><div class="ax" aria-hidden="true"><span>unangenehm</span><span>angenehm</span></div>${qbar(M)}<div style="margin-top:14px">`+QS.map(q=>{const n=M.filter(d=>quad(d.mood)===q).length;return`<div class="line"><i class="dot" style="background:${rgb(Q[q].c)}"></i><span>${Q[q].n} <span class="dim">${Q[q].t}</span></span><b>${pct(n,M.length)}</b></div>`}).join('')+'</div>'}
+  else m+='<p class="dim">Noch keine Stimmung eingetragen.</p>';
+  m+=tops('Häufigste Gefühle',M);
+  m+='</div>';
+
+  // Partnerinnenzeit: wie oft, wie lange vorher klar, was macht es mit der Stimmung
+  let w='<div style="margin-top:28px"><h2>Partnerinnenzeit</h2>';
+  const X=Object.entries(DS).filter(([k])=>k>=a&&k<=b),met=d=>!!d&&!!d.a&&d.a!=='none';
+  const T=X.filter(([,d])=>met(d)),of=(...v)=>T.filter(([,d])=>v.includes(d.a)),yes=of('ok'),no=of('moved','off'),D=l=>l.map(x=>x[1]);
+  if(T.length){
+    w+=`<div class="big"><b>${yes.length}</b><span>${yes.length===1?'Treffen hat':'Treffen haben'} stattgefunden</span></div>`+[['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']].map(([v,t])=>{const S=D(of(v)),l=S.filter(d=>v==='ok'&&d.lead!==undefined).map(d=>d.lead),z=v==='ok'?[]:LATE.map(([k,t])=>[t,S.filter(d=>d.late===k).length]).filter(x=>x[1]);
+      return`<div class="line">${I[v]}<span>${t} <span class="dim">${S.length}×${l.length?`, typisch ${leadText(l.sort((x,y)=>x-y)[l.length-1>>1])} klar`:''}</span></span><b>${pct(S.length,T.length)}</b><div class="bar" aria-hidden="true"><i style="width:${S.length/T.length*100}%;background:var(--ink)"></i></div></div>${z.length?`<p class="dim" style="margin:4px 0 14px">${z.map(([t,n])=>`${n}× ${t}`).join(' · ')}</p>`:''}`}).join('');
+    const span=[[0,1,'0 bis 1 Tag vorher'],[2,6,'2 bis 6 Tage vorher'],[7,999,'ab 7 Tage vorher']],byLead=l=>span.map(([x,y,t])=>[t,D(l).filter(d=>d.lead>=x&&d.lead<=y)]);
+    const by=(l,n)=>[...new Set(l.map(([k])=>add(k,n)))].filter(k=>!met(DS[k])).map(k=>DS[k]).filter(Boolean);
+    const near=new Set(Object.entries(DS).filter(([,d])=>met(d)).flatMap(([k])=>[add(k,-1),k,add(k,1)])),rest=X.filter(([k])=>!near.has(k)).map(x=>x[1]);
+    const parts=block('Rund um Treffen, die stattfanden',[['am Tag davor',by(yes,-1)],['am Tag selbst',D(yes)],['am Tag danach',by(yes,1)]])+tops('Gefühle am Tag selbst',D(yes))
+      +block('Wenn verschoben oder abgesagt wurde',[['am Tag selbst',D(no)],['am Tag danach',by(no,1)]])+tops('Gefühle am Tag selbst',D(no))
+      +block('Zum Vergleich',[['alle übrigen Tage',rest]])
+      +block('Stattgefunden: wie lange vorher klar?',byLead(yes))
+      +block('Verschoben oder abgesagt: wie kurzfristig?',LATE.map(([k,t])=>[t,D(no).filter(d=>d.late===k)]));
+    if(parts)w+=`<div style="margin-top:20px">${hint}</div>${parts}`;
+  }else w+='<p class="dim">Keine Treffen eingetragen.</p>';
+  const B=L.filter(d=>d.bond!==undefined);
+  if(B.length)w+=`<div class="big"><b>${nf(avg(B.map(d=>d.bond)),1)}</b><span>von 10 verbunden im Schnitt</span></div><p class="dim">aus ${B.length===1?'1 Tag':B.length+' Tagen'} mit Angabe</p>`+block('Stimmung nach Verbundenheit',[[0,3],[4,6],[7,10]].map(([x,y])=>[`${x} bis ${y}`,B.filter(d=>d.bond>=x&&d.bond<=y)]));
+  w+='</div>';
+
+  let h=T.length?w+m:m+w;
+  if(M.length){
+    const E=L.filter(d=>d.rec!==undefined),name=v=>v===true?'mit':v===false?'ohne':null;
+    const c=G.filter(g=>g.k!=='a').map(g=>block((g.i||'')+g.t,g.o.map(([v,t])=>[name(v)||t,M.filter(d=>d[g.k]===v)]))
+      +(g.k==='sleep'?block(I.sleep+'Erholung laut Band'+(E.length?`, Ø ${nf(avg(E.map(d=>d.rec)))} %`:''),[[0,33],[34,66],[67,100]].map(([x,y])=>[`${x} bis ${y} %`,E.filter(d=>d.rec>=x&&d.rec<=y)])):'')).join('');
+    if(c)h+=`<div style="margin-top:28px"><h2>Was sonst mit der Stimmung zusammenhängt</h2>${T.length?'':hint}${c}</div>`}
+  $('stat').innerHTML=h;
+}
+$('pk').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){pk=b.dataset.p;pa=today().slice(0,7);stat()}};
+const step=n=>{pa=shiftM(pa,n*{m:1,q:3,y:12}[pk]);stat()};
+$('pprev').onclick=()=>step(-1);$('pnext').onclick=()=>step(1);
+for(const[id,i]of[['from',0],['to',1]])$(id).addEventListener('change',()=>{if(!$(id).value)return;free[i]=$(id).value;if(free[0]>free[1])free[1-i]=free[i];document.activeElement?.blur();stat()});
+
+/* ---------- Sicherung ---------- */
+const due=()=>Object.keys(db.days).length>=14&&Date.now()-db.exported>30*864e5;
+function data(){
+  $('pwch').hidden=!getKey();
+  const n=Object.keys(db.days).length;
+  $('info').textContent=(n?`${days(n)} gespeichert. `:'Noch keine Einträge. ')+(db.exported?`Letzter Export am ${fmt(new Date(db.exported),{day:'numeric',month:'long',year:'numeric'})}.`:n?'Noch nie exportiert.':'')+(due()?' Ein guter Moment für eine neue Sicherung.':'');
+}
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+$('frame').hidden=!framed;
+const exported=()=>{db.exported=Date.now();save();data();nav();toast('Verschlüsselte Sicherung exportiert')};
+
+/* Verschlüsselung: AES-GCM, Schlüssel per PBKDF2 aus dem Passwort. Gemerkt wird nur der Schlüssel, nie das Passwort. */
+const PK='stimmungstagebuch.key',ITER=600000;
+const b64=u=>{let t='';for(const x of new Uint8Array(u))t+=String.fromCharCode(x);return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function derive(p,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p.normalize('NFC')),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un64(salt),iterations:iter},k,256))}
+const aes=k=>crypto.subtle.importKey('raw',un64(k),'AES-GCM',false,['encrypt','decrypt']);
+let pk0=null;
+const getKey=()=>{if(pk0)return pk0;try{const k=JSON.parse(localStorage.getItem(PK));if(k?.salt&&k.key&&k.iter)pk0=k}catch(e){}return pk0};
+const setKey=k=>{pk0=k;try{localStorage.setItem(PK,JSON.stringify(k))}catch(e){}};
+async function lock(o,k){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(k.key),new TextEncoder().encode(JSON.stringify(o)));
+  return JSON.stringify({app:'stimmungstagebuch',version:1,encrypted:'AES-256-GCM',kdf:'PBKDF2-SHA-256',iter:k.iter,salt:k.salt,iv:b64(iv),data:b64(c)})}
+async function unlock(f,key){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(f.iv)},await aes(key),un64(f.data))))}
+// fn bekommt das Passwort und gibt bei einem Problem einen Text zurück, sonst nichts.
+function askPw(h,p,ok,isNew,fn){
+  $('pwh').textContent=h;$('pwp').textContent=p;$('pwok').textContent=ok;$('pw1').value=$('pw2').value='';$('pw2').hidden=!isNew;$('pwe').hidden=true;$('pw1').autocomplete=isNew?'new-password':'current-password';
+  const err=t=>{$('pwe').textContent=t;$('pwe').hidden=false};
+  $('pw').querySelector('form').onsubmit=async ev=>{ev.preventDefault();if($('pwok').disabled)return;const v=$('pw1').value;
+    if(isNew&&v.length<8)return err('Bitte mindestens 8 Zeichen.');
+    if(isNew&&v!==$('pw2').value)return err('Die beiden Passwörter sind verschieden.');
+    $('pwok').disabled=true;$('pwok').textContent='Moment …';let e;
+    try{e=await fn(v)}catch(x){e='Das hat nicht geklappt. Bitte versuche es noch einmal.'}
+    $('pwok').disabled=false;$('pwok').textContent=ok;
+    if(e)err(e);else{$('pw').close();$('pw1').value=$('pw2').value=''}};
+  $('pw').showModal()}
+$('pwno').onclick=()=>$('pw').close();
+const newPw=then=>askPw('Passwort für Sicherungen','Du legst es nur einmal fest. Du brauchst es, wenn du eine Sicherung auf einem neuen Gerät öffnest. Es lässt sich nicht zurücksetzen.','Festlegen',true,async v=>{
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16)));setKey({salt,iter:ITER,key:await derive(v,salt,ITER)});setTimeout(then)});
+$('pwch').onclick=()=>newPw(()=>{data();toast('Neues Passwort gilt ab der nächsten Sicherung')});
+async function doExport(){
+  let s;try{s=await lock({...db,exported:Date.now()},getKey())}catch(e){toast('Verschlüsseln hat nicht geklappt, es wurde nichts exportiert');return}
+  data();
+  if(framed){$('copybox').hidden=false;$('copyt').value=s;$('copybox').scrollIntoView({block:'center'});return}
+  const f=new File([s],`stimmung-${today()}.json`,{type:'application/json'});
+  const share=async()=>{try{await navigator.share({files:[f]});exported()}catch(e){if(e.name==='NotAllowedError')ask('Sicherung ist bereit','Wähle als Nächstes, wo sie liegen soll.',[['Speichern oder teilen',share]]);else if(e.name!=='AbortError')dl()}};
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);exported()};
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))share();else dl()}
+$('exp').onclick=()=>{if(!globalThis.crypto?.subtle){toast('Verschlüsselung braucht eine https-Adresse');return}getKey()?doExport():newPw(doExport)};
+$('copyb').onclick=async()=>{try{await navigator.clipboard.writeText($('copyt').value);exported()}catch(e){$('copyt').focus();$('copyt').select();toast('Bitte den markierten Text kopieren')}};
+$('impb').onclick=()=>$('imp').click();
+$('imp').onchange=async()=>{
+  const f=$('imp').files[0];if(!f)return;let o=null;
+  try{o=JSON.parse(await f.text())}catch(e){}
+  $('imp').value='';
+  if(!o?.encrypted){take(clean(o));return}
+  if(!(Number.isInteger(o.iter)&&o.iter>0&&o.iter<=5e6)){toast('Diese Datei ist beschädigt');return}
+  const k=getKey();
+  if(k&&k.salt===o.salt)try{take(clean(await unlock(o,k.key)));return}catch(e){}
+  askPw('Sicherung öffnen','Gib das Passwort ein, mit dem diese Sicherung erstellt wurde.','Öffnen',false,async v=>{
+    let key,c;try{key=await derive(v,o.salt,o.iter);c=clean(await unlock(o,key))}catch(e){return'Das Passwort passt nicht, oder die Datei ist beschädigt.'}
+    if(!getKey())setKey({salt:o.salt,iter:o.iter,key});setTimeout(()=>take(c))});
+};
+function take(c){
+  const n=c?Object.keys(c.days).length:0;
+  if(!n){toast('Keine Einträge in dieser Datei gefunden');return}
+  const old=db,was=locked,put=(d)=>{locked=false;db=d;save();all();toast(`${days(n)} importiert`,was?null:()=>{db=old;save()})};
+  if(!Object.keys(db.days).length&&!locked){put(c);return}
+  ask(`${days(n)} gefunden`,'Beim Zusammenführen bleibt für jeden Tag der zuletzt geänderte Eintrag erhalten.',[
+    ['Zusammenführen',()=>{const d={...db.days};for(const k in c.days)if(!d[k]||c.days[k].u>d[k].u)d[k]=c.days[k];put({...db,days:d})}],
+    ['Alles durch Sicherung ersetzen',()=>put(c)]]);
+}
+$('wipe').onclick=()=>ask('Alle Einträge löschen?','Das entfernt alle Tage von diesem Gerät. Exportiere vorher, wenn du sie behalten möchtest.',[['Alle löschen',()=>{const old=db;locked=false;db=empty();save();all();toast('Alle Einträge gelöscht',()=>{db=old;save()})}]]);
+
+/* ---------- Navigation ---------- */
+const V=[['day','Tag',day],['cal','Kalender',cal],['stat','Auswertung',stat],['data','Sicherung',data]];
+$('nav').innerHTML=V.map(([k,t])=>`<button type="button" data-v="${k}">${I[k]}<span>${t}</span></button>`).join('');
+function nav(){document.querySelectorAll('[data-v]').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(b.dataset.v==='data')b.lastChild.textContent='Sicherung'+(due()?' •':'')})}
+function show(v){view=v;V.forEach(([k])=>$('v-'+k).hidden=k!==v);all();scrollTo(0,0)}
+function all(){V.find(x=>x[0]===view)[2]();nav()}
+$('nav').onclick=ev=>{const b=ev.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v==='day')cur=start();if(v==='cal')cm=(view==='day'?cur:today()).slice(0,7);show(v)};
+
+load();theme();show('day');
+addEventListener('storage',e=>{if(e.key===KEY){load();all()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('mdlg').open&&!$('pick').open&&!$('pw').open&&opened!==today()){opened=today();cur=start();all()}});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();all()});
+new MutationObserver(()=>{theme();all()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(!framed){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
