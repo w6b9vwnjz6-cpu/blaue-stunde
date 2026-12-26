@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UxPK46tdXrX+RyOstIqt4IM7OLBj0Z9Mb75mplIjm/k='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zGs/25sOVOPj9FeT77IWYNUimiPubi1Kb81D6cgWbFc='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Stimmungstagebuch</title>
 <meta name="claude:search" content="Ein ruhiges Stimmungstagebuch fürs iPhone. Man tippt auf ein farbiges Feld (angenehm/unangenehm, viel/wenig Energie), ergänzt Notiz, Schlaf, Arbeit und Kontakte und sieht Monatskalender und Auswertung. Mood tracker, mood meter, valence arousal. Daten bleiben im Browser, mit JSON-Sicherung.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,72 +12,86 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stimmung">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e8deda" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1a19" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{color-scheme:light;--bg:#fff;--soft:#f4f4f6;--line:#e6e6ea;--ink:#17181c;--dim:#6a6c75;--on:#17181c;--onink:#fff}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111215;--soft:#1e2025;--line:#2c2e35;--ink:#f2f2f4;--dim:#a0a2ac;--on:#f2f2f4;--onink:#111215}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111215;--soft:#1e2025;--line:#2c2e35;--ink:#f2f2f4;--dim:#a0a2ac;--on:#f2f2f4;--onink:#111215}
+:root{color-scheme:light;--bg:#e8deda;--soft:#f4ece8;--line:#3b302e1f;--ink:#3b302e;--dim:#6a5954;--on:#3b302e;--onink:#f4ece8;--sea:#a9b8c6;--sheet:#efe7e3;--sheetb:#fbf6f4;--sh:0 3px 12px #3b302e14;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1a19;--soft:#2d2927;--line:#efe6e01f;--ink:#efe6e0;--dim:#b0a29b;--on:#efe6e0;--onink:#1d1a19;--sea:#3a4854;--sheet:#282422;--sheetb:#3a3431;--sh:0 3px 12px #0003}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1a19;--soft:#2d2927;--line:#efe6e01f;--ink:#efe6e0;--dim:#b0a29b;--on:#efe6e0;--onink:#1d1a19;--sea:#3a4854;--sheet:#282422;--sheetb:#3a3431;--sh:0 3px 12px #0003}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
 button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid #3b82c4;outline-offset:2px}
-h1{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.022em}
-h2{font-size:16px;margin:0 0 12px;font-weight:600;letter-spacing:-.006em;display:flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1{font:400 30px/1.2 var(--serif);margin:0}
+h2{font-size:12px;margin:0 0 14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 p{margin:0}.dim{color:var(--dim);font-size:14px}
-.g{margin-top:36px}
+.g{margin-top:34px}
 [hidden]{display:none!important}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 svg.i .f{fill:currentColor}
 .head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;min-height:68px}
 .head button{height:48px;border-radius:12px;display:grid;place-items:center}
 .head button:disabled{opacity:.25}
-.opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .opts.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
-.opt{min-height:48px;padding:6px;border-radius:14px;line-height:1.2;font-size:16px;transition:background-color .18s}
+.opt{min-height:48px;padding:6px 8px;border-radius:24px;line-height:1.2;font-size:16px;background:var(--soft);box-shadow:var(--sh)}
 .opt[aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:600}
-.wide{width:100%;min-height:54px;border-radius:18px;background:var(--soft);font-weight:550;padding:8px 14px}
-.main{background:var(--on);color:var(--onink)}
+.wide{width:100%;min-height:54px;border-radius:27px;background:var(--soft);box-shadow:var(--sh);font-weight:500;padding:8px 18px}
+.main{background:var(--on);color:var(--onink);font-weight:600}
+/* Alles gibt schon beim Berühren leicht nach */
+.opt,.wide,.more button,.head button,.day,.four button,.text,nav button,.top button{transition:scale .16s ease-out,background-color .18s,opacity .16s}
+.opt:active,.wide:active,.more button:active,.head button:active,.day:active,.four button:active,nav button:active,.top button:active{scale:.95;transition-duration:.06s}
+.text:active{opacity:.55;transition-duration:.06s}
+@keyframes in{from{opacity:0}}
+section,#toast{animation:in .3s ease-out}
 .text{min-height:44px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-size:15px}
-textarea,input[type=password],input[type=number],input[type=time],input[type=date]{width:100%;border:1.5px solid transparent;border-radius:18px;background:var(--soft);padding:14px 16px;font-size:16px;min-height:52px;-webkit-appearance:none;appearance:none}
+textarea,input[type=password],input[type=number],input[type=time],input[type=date]{width:100%;border:1.5px solid transparent;border-radius:24px;background:var(--soft);box-shadow:var(--sh);padding:14px 18px;font-size:16px;min-height:52px;-webkit-appearance:none;appearance:none}
 textarea{resize:none;min-height:96px;display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);box-shadow:0 -10px 18px var(--bg);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
 nav div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{min-height:58px;font-size:13px;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:3px}
-nav button[aria-current=page]{color:var(--ink);font-weight:650}
-nav svg.i{width:23px;height:23px;stroke-width:1.5}
-.four{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;margin:8px auto 0}
-.four button{aspect-ratio:1;border-radius:50%;font-weight:600;line-height:1.25;font-size:16px;padding:14px;transition:transform .18s}
-.four button:active{transform:scale(.96)}
-.feel{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 0 4px}
-.feel .shape{width:104px;height:104px;margin:14px 0 20px}
-.shape.red{border-radius:26px;transform:rotate(45deg) scale(.84)}.shape.yellow{border-radius:50%}.shape.green{border-radius:6px 70% 6px 70%}.shape.blue{border-radius:50% 6px 50% 50%;transform:rotate(-45deg) scale(.9)}
-.feel .t{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.022em}.feel .t mark{padding:0 .28em .06em;border-radius:.36em;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.feel .t button{padding:0 .28em .06em;border-radius:.36em;font-weight:700;letter-spacing:inherit;line-height:1.15;margin-top:6px}.feel .t button::after{content:'×';font-weight:400;margin-left:.22em;opacity:.7}
-.feel .x{color:var(--dim);max-width:32ch;margin-top:6px}
+nav button{min-height:62px;font-size:14px;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:6px}
+nav button::after{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;opacity:0;transition:opacity .2s}
+nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-current=page]::after{opacity:1}
+#ddate{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+#dname{text-align:center;margin:6px 0 26px}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px;max-width:310px;margin:0 auto}
+.four button{display:grid;justify-items:center;gap:13px;font-size:14px;line-height:1.35}
+.four i{width:100%;max-width:118px;aspect-ratio:1;border-radius:50%;box-shadow:0 8px 22px #3b302e24}
+.feel{text-align:center;padding:4px 0 0}
+.feel .t{font:400 40px/1.18 var(--serif);overflow-wrap:anywhere}.feel .t.many{font-size:30px}
+.feel .t button{font:inherit;padding:0 2px}.feel .t button::after{content:'×';font-size:.7em;margin-left:.16em;color:var(--dim)}
+.feel .x{color:var(--dim);max-width:32ch;margin:8px auto 0}
 .feel .b{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.orb{display:block;border-radius:50%;width:64px;height:64px;margin:4px auto 12px}
+/* Das Gefühl als Sonne: Je mehr Energie, desto höher steht sie über dem Wasser */
+.scene{position:relative;height:214px;width:100vw;margin:18px 0 0 calc(50% - 50vw);overflow:hidden}
+.scene i{position:absolute;left:50%;width:150px;height:150px;margin:-75px;border-radius:50%}
+.scene svg{position:absolute;left:0;bottom:-2px;width:100%;height:84px;display:block}
+.new .scene i{animation:sun .9s cubic-bezier(.22,.8,.3,1)}.new .t,.new .x{animation:in .6s ease-out}
+@keyframes sun{from{opacity:0;translate:0 22px}}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);padding:6px 4px}
 .ax.c{justify-content:center}
 .say{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.more{display:flex;flex-wrap:wrap;gap:8px}
-.more button{min-height:46px;padding:6px 16px;border-radius:23px;background:var(--soft)}
+.more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.more button{min-height:46px;padding:6px 18px;border-radius:23px;background:var(--soft);box-shadow:var(--sh)}
 .more button[data-m]{display:flex;align-items:center;gap:8px}
 .dot{width:16px;height:16px;border-radius:50%;flex:none;display:inline-block}
 #lead,#late,#bond{margin-top:16px}#lead p,#late p,#bond p{margin-bottom:8px}
 #bond .row,#mind .row{grid-template-columns:repeat(6,1fr)}#bond .ax,#mind .ax{padding-bottom:0}
 #hard{margin-top:8px}
-#lead .row,#bond .row,#mind .row{display:grid;gap:4px;background:var(--soft);border-radius:18px;padding:4px}
-#lead .long{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#lead .long .opt{font-size:15px;padding:6px 0;letter-spacing:-.01em}
-#lead .row{grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
+#mind p{margin-bottom:10px}
+#lead .row,#bond .row,#mind .row{display:grid;gap:8px}
+#lead .long{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lead .long .opt{font-size:15px;padding:6px 0;letter-spacing:-.01em}
+#lead .row{grid-template-columns:repeat(4,1fr)}
 #rec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#rec span{display:flex;align-items:center;gap:8px}#recn{width:92px;text-align:center;padding:6px 10px;min-height:48px}#recn:not(:placeholder-shown){background:var(--on);color:var(--onink);font-weight:600}
 #note:focus{border-color:var(--ink)}
-#frame{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14px}
+#frame{background:var(--soft);border-radius:20px;padding:12px 14px;margin-bottom:8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -86,35 +100,36 @@ nav svg.i{width:23px;height:23px;stroke-width:1.5}
 <p id="fail" role="alert" hidden></p>
 
 <section id="v-day">
-  <div class="head"><button id="prev" aria-label="Tag zurück"></button><div><h1 id="dname"></h1><p class="dim" id="ddate"></p></div><button id="next" aria-label="Tag vor"></button></div>
+  <div class="head"><button id="prev" aria-label="Tag zurück"></button><p class="dim" id="ddate"></p><button id="next" aria-label="Tag vor"></button></div>
+  <h1 id="dname"></h1>
   <div id="mood" aria-live="polite"></div>
 
   <div class="g" style="margin-top:12px"><div class="more" id="more"></div></div>
-  <div id="groups"></div>
-  <div class="g"><h2><label for="note">Notiz</label></h2><textarea id="note" rows="3" placeholder="Was war heute?"></textarea></div>
-  <p class="dim" style="margin-top:14px">Alles wird sofort gespeichert. Nur die Stimmung zählt, der Rest ist freiwillig.</p>
+  <div id="groups">
+    <div id="ga"></div>
+    <div id="gm"><div id="gmo"></div><div class="g" data-gr="note"><h2><label for="note">Notiz</label></h2><textarea id="note" rows="3" placeholder="Was war heute?"></textarea></div></div>
+  </div>
+  <p class="dim" style="margin-top:26px;text-align:center">Alles wird sofort gespeichert. Nur die Stimmung zählt, der Rest ist freiwillig.</p>
 </section>
 
 <section id="v-cal" hidden>
 <style>
-.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.wk{font-size:13px;color:var(--dim);text-align:center;margin:8px 0 6px}
-.day{min-height:66px;border-radius:15px;background:var(--soft);padding:7px 5px 5px;display:flex;flex-direction:column;gap:3px;text-align:left}
-.day b{font-size:14px;line-height:1.15;font-weight:600;padding-left:2px}
-.day.today{outline:2px solid var(--ink);outline-offset:1.5px}
-.day:disabled{background:none;color:var(--dim);opacity:.6;cursor:default}
-.day:disabled b{font-weight:400}
-.ic{display:flex;flex-wrap:wrap;gap:1px 2px;align-items:center}
-.ic svg.i{width:12px;height:12px;stroke-width:2.2}
-.ic em{display:inline-flex;align-items:center;font:700 11px/12px -apple-system,sans-serif}
-.key{color:var(--dim);display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;font-size:14px}
-.key div{display:flex;align-items:center;gap:8px}
-.key em{display:inline-flex;align-items:center;font:700 15px/1 -apple-system,sans-serif}
-.key svg.i{width:17px;height:17px}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 0}
+.wk{font-size:13px;color:var(--dim);text-align:center;margin:14px 0 12px}
+.day{display:grid;justify-items:center;align-content:start;gap:3px;min-height:58px}
+.day b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500}
+.day.has b{box-shadow:inset 0 0 0 1.5px var(--line)}
+.day.today b{outline:1.5px solid var(--ink);outline-offset:2.5px}
+.day:disabled{color:var(--dim);cursor:default;opacity:.65}
+.day svg.i{width:13px;height:13px;stroke-width:2.2}
+#msay{font:400 21px/1.5 var(--serif);text-align:center;text-wrap:balance;margin-top:26px}
+.key{color:var(--dim);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:22px;font-size:14px}
+.key div{display:flex;align-items:center;gap:6px}.key svg.i{width:14px;height:14px;stroke-width:2.2}
 </style>
   <div class="head"><button id="mprev" aria-label="Monat zurück"></button><h1 id="mname"></h1><button id="mnext" aria-label="Monat vor"></button></div>
   <div class="wk"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
   <div class="cal" id="cal"></div>
+  <p id="msay"></p>
   <div class="key" id="key"></div>
 </section>
 
@@ -126,10 +141,12 @@ nav svg.i{width:23px;height:23px;stroke-width:1.5}
 .line .bar{grid-column:1/-1;height:6px;background:var(--soft);border-radius:3px}
 .plot{position:relative;height:210px;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:3px;border-radius:24px;overflow:hidden;margin-bottom:6px}
 .plot i{border-radius:5px}.plot b{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid var(--bg)}
-.big{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.big b{font-size:52px;line-height:1;font-weight:700;letter-spacing:-.04em}
+.big{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.big b{font:400 54px/1 var(--serif)}
 .cmp{margin-top:18px}.cmp h3{font-size:16px;margin:0 0 8px;display:flex;gap:8px;align-items:center;font-weight:600}
 .cmp .r{margin-bottom:12px}.cmp .r p{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
-.cmp .few{opacity:.6}
+.cmp .few{opacity:.75}
+.way{position:relative;height:132px;margin:6px 12px 4px}.way::before{content:'';position:absolute;left:-12px;right:-12px;top:50%;height:1.5px;background:var(--sea)}
+.way i{position:absolute;border-radius:50%;translate:-50% -50%}
 #free{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #free label{font-size:14px;color:var(--dim)}
 </style>
@@ -153,43 +170,50 @@ nav svg.i{width:23px;height:23px;stroke-width:1.5}
   <p style="margin-top:10px">Die Sicherungsdatei ist mit deinem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen, auch nicht von dir. Bewahre es deshalb gut auf, zum Beispiel in der Passwörter-App.</p></div>
   <button class="text" id="pwch" style="margin-top:20px;display:block" hidden>Passwort für Sicherungen ändern</button>
   <button class="text" id="wipe" style="margin-top:8px">Alle Einträge löschen</button>
-  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.3</p>
+  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.4</p>
 </section>
 </main>
 
 <nav aria-label="Ansichten"><div id="nav"></div></nav>
 
 <style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(480px,100vw);max-width:100vw;margin:auto auto 0;border-radius:30px 30px 0 0;max-height:94dvh;overflow:auto}
-dialog::backdrop{background:#0008}
+dialog{position:fixed;inset:0;z-index:9;height:fit-content;border:0;padding:0;background:var(--bg);color:var(--ink);width:min(480px,100vw);max-width:100vw;margin:auto auto 0;border-radius:30px 30px 0 0;max-height:94dvh;overflow:auto}
+dialog:not(#pick){background:var(--sheet);--soft:var(--sheetb)}
+dialog::backdrop{background:#1d1a1980}
+/* Sanft ein- und ausblenden, ohne die Bedienung zu sperren */
+dialog,dialog::backdrop{opacity:0;transition:opacity .26s ease-out,translate .32s cubic-bezier(.22,.8,.3,1),overlay .26s allow-discrete,display .26s allow-discrete}
+dialog{translate:0 14px}dialog:not([open]){pointer-events:none}
+dialog[open],dialog[open]::backdrop{opacity:1}dialog[open]{translate:0 0}
+@starting-style{dialog[open],dialog[open]::backdrop{opacity:0}dialog[open]{translate:0 14px}}
 dialog form{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:grid;gap:12px}
-.mbox .four{max-width:260px;margin-top:0;width:100%}.mbox .four button{font-size:14px;padding:8px}.mbox .feel{padding:0}.mbox .feel .shape{width:64px;height:64px;margin:8px 0 12px}.mbox .feel .t{font-size:24px}
+.mbox .four{max-width:230px;gap:14px}.mbox .four i{max-width:76px}.mbox .four button{font-size:13px;gap:8px}.mbox .feel .t{font-size:28px}
 #pick{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden}
 #pick[open]{display:flex;flex-direction:column}
 #pick .top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px}
-#pick .top button{height:48px;display:grid;place-items:center}#pick .top h1{font-size:20px}
+#pick .top button{height:48px;display:grid;place-items:center}#pick .top h1{font-size:22px}
 #pscr{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;position:relative}#pscr::-webkit-scrollbar{display:none}
 #pmap{position:relative}
 #pmap button{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;font-weight:600;line-height:1.1;letter-spacing:-.01em;will-change:transform}
 #pmap button:disabled{opacity:.25}
 /* Gewählte Blase: wächst und bekommt je nach Farbe eine eigene Form, die Nachbarn weichen aus */
-#pmap button{transition:scale .42s cubic-bezier(.3,1.6,.5,1),translate .42s cubic-bezier(.3,1.3,.5,1),border-radius .34s ease,filter .3s}
-#pmap button::before{content:'';position:absolute;inset:0;border-radius:inherit;background:inherit;z-index:-1;transition:rotate .42s cubic-bezier(.3,1.4,.5,1)}
+#pmap button{transition:scale .42s cubic-bezier(.3,1.14,.5,1),translate .42s cubic-bezier(.25,.9,.35,1),border-radius .34s ease,filter .3s,opacity .16s}
+#pmap button:active{opacity:.7;transition-duration:.42s,.42s,.34s,.3s,.06s}
+#pmap button::before{content:'';position:absolute;inset:0;border-radius:inherit;background:inherit;z-index:-1;transition:rotate .42s cubic-bezier(.25,.9,.35,1)}
 #pmap button[aria-pressed=true]{z-index:1;filter:drop-shadow(0 5px 14px #0005)}
 #pmap .red[aria-pressed=true]{border-radius:24%}
 #pmap .yellow[aria-pressed=true]{border-radius:30%}#pmap .yellow[aria-pressed=true]::before{rotate:45deg}
 #pmap .green[aria-pressed=true]{border-radius:8% 58% 8% 58%}
 #pmap .blue[aria-pressed=true]{border-radius:56% 8% 56% 56%}
 #pinfo{border-top:1px solid var(--line);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);display:grid;gap:12px;width:100%;max-width:480px;margin:auto;min-height:166px;align-content:space-between}
-#pinfo b{font-size:20px;display:block}
+#pinfo b{font:400 25px/1.25 var(--serif);display:block;margin-bottom:2px}
 @media(min-width:600px){dialog{margin:auto;border-radius:24px}}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);max-width:448px;margin:auto;background:var(--on);color:var(--onink);border-radius:18px;padding:6px 8px 6px 18px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);max-width:448px;margin:auto;background:var(--on);color:var(--onink);border-radius:27px;padding:6px 10px 6px 20px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6}
 #toast button{min-height:44px;padding:0 12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 </style>
 <dialog id="mdlg" aria-labelledby="mh"><form>
   <h1 id="mh">Wie geht es dir gerade?</h1>
   <div class="mbox" id="mmood" aria-live="polite"></div>
-  <div style="display:grid;grid-template-columns:120px 1fr;gap:8px"><input type="time" id="mtime" aria-label="Uhrzeit"><input id="mnote" type="text" placeholder="Stichwort (optional)" aria-label="Stichwort" autocomplete="off" style="width:100%;border:1.5px solid transparent;border-radius:18px;background:var(--soft);padding:13px 16px;min-height:52px"></div>
+  <div style="display:grid;grid-template-columns:120px 1fr;gap:8px"><input type="time" id="mtime" aria-label="Uhrzeit"><input id="mnote" type="text" placeholder="Stichwort (optional)" aria-label="Stichwort" autocomplete="off" style="width:100%;border:1.5px solid transparent;border-radius:24px;background:var(--soft);box-shadow:var(--sh);padding:13px 18px;min-height:52px"></div>
   <button type="submit" class="wide main" id="msave">Speichern</button>
   <div style="display:flex;justify-content:space-between"><button type="button" class="text" id="mcancel">Abbrechen</button><button type="button" class="text" id="mdel">Löschen</button></div>
 </form></dialog>
@@ -232,10 +256,10 @@ const I={
   data:svg('<path d="M10 2.500v9.500M6 8.500l4 4 4-4M3 14v3.500h14V14"/>')};
 // c = satt, lo = zart (hell, dunkel), d/l = Schrift auf hellem bzw. dunklem Grund
 const Q={
-  red:{c:[217,119,95],lo:[[250,234,227],[56,36,31]],d:[52,8,3],l:[255,226,220],n:'Rot',t:'aktiviert, unangenehm'},
-  yellow:{c:[232,184,92],lo:[[252,243,222],[54,46,30]],d:[42,28,0],l:[255,240,204],n:'Gelb',t:'aktiviert, angenehm'},
-  blue:{c:[117,150,190],lo:[[230,237,246],[31,40,54]],d:[7,18,48],l:[221,232,253],n:'Blau',t:'ruhig, unangenehm'},
-  green:{c:[134,176,138],lo:[[232,243,230],[34,49,37]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
+  red:{c:[192,112,90],lo:[[226,196,186],[64,43,38]],d:[52,8,3],l:[255,226,220],n:'Rot',t:'aktiviert, unangenehm'},
+  yellow:{c:[214,168,80],lo:[[235,214,174],[62,52,34]],d:[42,28,0],l:[255,240,204],n:'Gelb',t:'aktiviert, angenehm'},
+  blue:{c:[107,139,172],lo:[[196,207,219],[38,47,58]],d:[7,18,48],l:[221,232,253],n:'Blau',t:'ruhig, unangenehm'},
+  green:{c:[124,154,118],lo:[[200,212,192],[41,52,40]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
 const QS=['red','yellow','blue','green'];
 const G=[
   {k:'a',t:'Partnerinnenzeit',two:1,o:[['none','keine'],['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']]},
@@ -335,12 +359,14 @@ function theme(){
   night=lum(getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).map(Number))<.2?1:0;
 }
 const QT={red:'viel Energie, unangenehm',yellow:'viel Energie, angenehm',blue:'wenig Energie, unangenehm',green:'wenig Energie, angenehm'};
-const grad=q=>`linear-gradient(160deg,${rgb(mix(q,.45))},${rgb(mix(q,1))})`;
-// Zeigt vier Farbkreise oder, wenn gewählt, den Satz mit dem Gefühl.
+// Zeigt vier Farbkreise oder, wenn gewählt, das Gefühl. Auf der Tagesseite (clear) steht es als Sonne über dem Wasser.
+let fresh=false;
+const scene=m=>`<div class="scene" aria-hidden="true"><i style="top:${Math.round(123-m.e*.52)}px;background:${rgb(Q[quad(m)].c)}"></i><svg viewBox="0 0 375 84" preserveAspectRatio="none"><path style="fill:var(--sea)" d="M0 16C70 38 120 40 188 24S310 4 375 26V74H0Z"/><path style="fill:var(--bg)" d="M0 60C70 36 120 38 188 54S310 74 375 48V85H0Z"/></svg></div>`;
 function moodBox(el,m,set,clear){
-  if(!m)el.innerHTML=`<div class="four">${['red','yellow','blue','green'].map(q=>`<button type="button" data-q="${q}" style="background:${grad(q)};color:${inkOn(q,mix(q,.7))}">${QT[q].replace(', ',',<br>')}</button>`).join('')}</div>`;
+  if(!m)el.innerHTML=`<div class="four">${['red','yellow','blue','green'].map(q=>{const[a,b]=QT[q].split(', ');return`<button type="button" data-q="${q}"><i style="background:${rgb(Q[q].c)}"></i><span>${a}<br><span class="dim">${b}</span></span></button>`}).join('')}</div>`;
   else{const q=quad(m),f=m.w&&FEEL.find(f=>f.w===m.w),ex=m.p||[];
-    el.innerHTML=`<div class="feel"><i class="shape ${q}" style="background:${grad(q)}" aria-hidden="true"></i><p class="t">Ich fühle mich <mark style="background:${rgb(shade(m))};color:${inkOn(q,shade(m))}">${esc(words(m))}</mark>${ex.map((w,i)=>{const g=FEEL.find(f=>f.w===w)||m,k=quad(g);return`${i===ex.length-1?' und ':', '}<button type="button" data-x="${i}" aria-label="${esc(w)} entfernen" style="background:${rgb(shade(g))};color:${inkOn(k,shade(g))}">${esc(w)}</button>`}).join('')}</p>${f&&!ex.length?`<p class="x">${f.t}</p>`:''}<div class="b"><button type="button" class="text" data-q="${q}">ändern</button>${ex.length<2?'<button type="button" class="text" data-more>+ weiteres Gefühl</button>':''}${clear?'<button type="button" class="text" data-c>entfernen</button>':''}</div></div>`}
+    el.innerHTML=`<div class="feel${fresh?' new':''}">${clear?'':`<i class="orb" style="background:${rgb(Q[q].c)}" aria-hidden="true"></i>`}<p class="t${ex.length?' many':''}">${esc(words(m))}${ex.map((w,i)=>`${i===ex.length-1?' und ':', '}<button type="button" data-x="${i}" aria-label="${esc(w)} entfernen">${esc(w)}</button>`).join('')}</p>${f&&!ex.length?`<p class="x">${f.t}</p>`:''}${clear?scene(m):''}<div class="b"><button type="button" class="text" data-q="${q}">ändern</button>${ex.length<2?'<button type="button" class="text" data-more>+ weiteres Gefühl</button>':''}${clear?'<button type="button" class="text" data-c>entfernen</button>':''}</div></div>`}
+  fresh=false;
   el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if('c'in b.dataset)clear();
     else if(b.dataset.x)set(pt({...m,p:m.p.filter((_,i)=>i!==+b.dataset.x)}));
     else if('more'in b.dataset)pick(quad(m),m,n=>set(pt({...m,p:[...(m.p||[]),n.w]})),[m.w,...(m.p||[])]);
@@ -389,15 +415,17 @@ function ask(h,p,btns){$('askh').textContent=h;$('askp').textContent=p;$('askb')
 // Nach Mitternacht bis 3 Uhr öffnet sich noch der Vortag, damit der Abendeintrag richtig landet.
 const start=()=>new Date().getHours()<3?add(today(),-1):today();
 let cur=start(), opened=today(), view='day';
-$('groups').innerHTML=G.map(g=>`<div class="g" role="group" aria-label="${g.t}"><h2>${g.i||''}${g.t}</h2><div class="opts${g.two?' two':''}">${(g.k==='work'?g.o.slice(0,2):g.o).map(([v,t],i)=>`<button type="button" class="opt" data-g="${g.k}" data-i="${i}">${t}</button>`).join('')}</div>${g.k==='a'?`<div id="lead" hidden><p>Wie viele Tage vorher war es klar?</p><div class="row">${LEADS.map(n=>`<button type="button" class="opt" data-l="${n}">${n}</button>`).join('')}<div class="long">${LONG.map(([n,t])=>`<button type="button" class="opt" data-l="${n}">${t}</button>`).join('')}</div></div></div><div id="late" role="group" aria-labelledby="lateq" hidden><p id="lateq"></p><div class="opts two">${LATE.map(([v,t])=>`<button type="button" class="opt" data-t="${v}">${t}</button>`).join('')}</div></div><div id="bond" role="group" aria-label="Wie verbunden hast du dich gefühlt, von 0 bis 10"><p>Wie verbunden hast du dich gefühlt?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-b="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`:''}${g.k==='sleep'?`<div id="rec"><label for="recn">Erholung laut Band</label><span><input type="number" id="recn" inputmode="numeric" min="0" max="100" placeholder="–"> %</span></div>`:''}${g.k==='work'?'<div class="opts" id="hard" hidden><button type="button" class="opt" data-h>Er war anstrengend</button></div>':''}</div>`).join('')+`<div class="g" id="mind" role="group" aria-labelledby="mindq"><h2 id="mindq">Wie achtsam war ich heute?</h2><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-z="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`;
+const grp=g=>`<div class="g" data-gr="${g.k}" role="group" aria-label="${g.t}"><h2>${g.t}</h2><div class="opts${g.two?' two':''}">${(g.k==='work'?g.o.slice(0,2):g.o).map(([v,t],i)=>`<button type="button" class="opt" data-g="${g.k}" data-i="${i}">${t}</button>`).join('')}</div>${g.k==='a'?`<div id="lead" hidden><p>Wie viele Tage vorher war es klar?</p><div class="row">${LEADS.map(n=>`<button type="button" class="opt" data-l="${n}">${n}</button>`).join('')}<div class="long">${LONG.map(([n,t])=>`<button type="button" class="opt" data-l="${n}">${t}</button>`).join('')}</div></div></div><div id="late" role="group" aria-labelledby="lateq" hidden><p id="lateq"></p><div class="opts two">${LATE.map(([v,t])=>`<button type="button" class="opt" data-t="${v}">${t}</button>`).join('')}</div></div><div id="bond" role="group" aria-label="Wie verbunden hast du dich gefühlt, von 0 bis 10"><p>Wie verbunden hast du dich gefühlt?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-b="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`:''}${g.k==='sleep'?`<div id="rec"><label for="recn">Erholung laut Band</label><span><input type="number" id="recn" inputmode="numeric" min="0" max="100" placeholder="–"> %</span></div>`:''}${g.k==='work'?'<div class="opts" id="hard" hidden><button type="button" class="opt" data-h>Er war anstrengend</button></div>':''}</div>`;
+$('ga').innerHTML=grp(G[0]);
+$('gmo').innerHTML=G.slice(1).map(grp).join('')+`<div class="g" id="mind" data-gr="mind" role="group" aria-labelledby="mindq"><h2>Achtsamkeit</h2><p id="mindq">Wie achtsam war ich heute?</p><div class="row">${[...Array(11).keys()].map(n=>`<button type="button" class="opt" data-z="${n}">${n}</button>`).join('')}</div><div class="ax" aria-hidden="true"><span>0 = gar nicht</span><span>10 = sehr</span></div></div>`;
 $('prev').innerHTML=$('mprev').innerHTML=$('pprev').innerHTML=I.left;$('next').innerHTML=$('mnext').innerHTML=$('pnext').innerHTML=I.right;
 const fmt=(d,o)=>d.toLocaleDateString('de-DE',o);
 function day(){
   const d=db.days[cur]||{},t=today();
-  $('dname').textContent=cur===t?'Heute':cur===add(t,-1)?'Gestern':fmt(date(cur),{weekday:'long'});
-  $('ddate').textContent=fmt(date(cur),{weekday:'long',day:'numeric',month:'long',year:cur.slice(0,4)===t.slice(0,4)?undefined:'numeric'});
+  $('dname').textContent=cur===t?'Wie geht es dir?':'Wie ging es dir?';$('dname').hidden=!!d.mood;
+  $('ddate').textContent=(cur===t?'Heute':cur===add(t,-1)?'Gestern':fmt(date(cur),{weekday:'long'}))+', '+fmt(date(cur),{day:'numeric',month:'long',year:cur.slice(0,4)===t.slice(0,4)?undefined:'numeric'});
   $('next').disabled=cur>=t;
-  moodBox($('mood'),d.mood,m=>{edit(cur,d=>d.mood=m);day();scrollTo(0,0)},()=>{const k=cur,old=db.days[k];edit(k,d=>delete d.mood);day();toast('Stimmung entfernt',restoreDay(k,old))});
+  moodBox($('mood'),d.mood,m=>{edit(cur,d=>d.mood=m);fresh=true;day();scrollTo(0,0)},()=>{const k=cur,old=db.days[k];edit(k,d=>delete d.mood);day();toast('Stimmung entfernt',restoreDay(k,old))});
   const v=$('v-day').style,q=d.mood&&Q[quad(d.mood)];if(q){v.setProperty('--on',rgb(q.c));v.setProperty('--onink',rgb(q.d))}else{v.removeProperty('--on');v.removeProperty('--onink')}
   $('more').innerHTML=(d.more||[]).map((m,i)=>`<button type="button" data-m="${i}" aria-label="Zwischeneintrag ${esc(m.t)} bearbeiten"><i class="dot" style="background:${rgb(shade(m))}"></i>${esc(m.t)}${(t=>t?' '+esc(t.length>26?t.slice(0,25)+'…':t):'')([m.w&&und(feels(m)),m.n].filter(Boolean).join(' · '))}</button>`).join('')+'<button type="button" id="addm">+ Zwischeneintrag</button>';
   document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',d[b.dataset.g]===G.find(g=>g.k===b.dataset.g).o[b.dataset.i][0]));
@@ -447,7 +475,6 @@ $('ask').querySelector('form').addEventListener('submit',e=>e.preventDefault());
 /* ---------- Kalender ---------- */
 let cm=cur.slice(0,7);
 const shiftM=(m,n)=>{const[y,x]=m.split('-').map(Number);return key(new Date(y,x-1+n,1,12)).slice(0,7)};
-const marks=d=>[d.a&&d.a!=='none'&&`<em>P${I[d.a]}</em>`,d.contact&&I.contact,d.kid&&I.kid,d.sleep==='bad'&&I.bad,d.work==='day'&&I.work,d.work==='hard'&&I.hard].filter(Boolean).join('');
 const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.mind!==undefined?[`achtsam ${d.mind} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[])].join(', ');
 function cal(){
   const[y,m]=cm.split('-').map(Number),first=new Date(y,m-1,1,12),n=new Date(y,m,0).getDate(),t=today();
@@ -455,11 +482,13 @@ function cal(){
   let h='';
   for(let i=1;i<=n;i++){const k=`${cm}-${String(i).padStart(2,'0')}`,d=db.days[k];let s='';
     if(i===1)s+=`grid-column:${(first.getDay()+6)%7+1};`;
-    if(d?.mood){const c=shade(d.mood);s+=`background:${rgb(c)};color:${inkOn(quad(d.mood),c)};`}
-    h+=`<button type="button" class="day${k===t?' today':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b>${i}</b><span class="ic">${d?marks(d):''}</span></button>`}
+    const c=d?.mood&&Q[quad(d.mood)].c.map((x,j)=>Math.round(x*.8+(night?[29,26,25]:[232,222,218])[j]*.2)),bs=c?`background:${rgb(c)};color:${inkOn(quad(d.mood),c)}`:'';
+    h+=`<button type="button" class="day${k===t?' today':''}${d&&!c?' has':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b style="${bs}">${i}</b>${d?.a&&d.a!=='none'?I[d.a]:''}</button>`}
   $('cal').innerHTML=h;
+  const T=Object.entries(db.days).filter(([k,d])=>k.startsWith(cm)&&d.a==='ok').map(x=>x[1]),l=T.map(d=>d.lead).filter(x=>x!==undefined).sort((a,b)=>a-b);
+  $('msay').textContent=T.length?`${T.length} Treffen${l.length?`, ${T.length>1?'typisch ':''}${leadText(l[l.length-1>>1])} klar`:''}`:'';
 }
-$('key').innerHTML=[[`<em>P${I.ok}</em>`,'Treffen wie geplant'],[`<em>P${I.moved}</em>`,'Treffen verschoben'],[`<em>P${I.off}</em>`,'Treffen abgesagt'],[I.contact,'Kontakt zu anderen'],[I.kid,'Familienzeit'],[I.bad,'schlecht geschlafen'],[I.work,'Arbeitstag'],[I.hard,'anstrengender Arbeitstag']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
+$('key').innerHTML=[[I.ok,'Treffen wie geplant'],[I.moved,'verschoben'],[I.off,'abgesagt']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
 $('cal').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){cur=b.dataset.k;show('day')}};
 $('mprev').onclick=()=>{cm=shiftM(cm,-1);cal()};$('mnext').onclick=()=>{cm=shiftM(cm,1);cal()};
 
@@ -503,6 +532,8 @@ function stat(){
   const top=(l,n)=>{const c={};l.forEach(d=>d.mood&&(d.mood.ws||[d.mood.w,...(d.mood.p||[])]).filter(Boolean).forEach(w=>c[w]=(c[w]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)};
   const tops=(t,l)=>{const c=top(l,5);return c.length?`<p class="dim" style="margin-top:4px">${t}: ${c.map(([w,n])=>`${esc(w)} ${n}×`).join(', ')}</p>`:''};
   let m='<div style="margin-top:28px"><h2>Stimmung</h2>';
+  if(M.length>1){const S=Object.entries(DS).filter(([k,d])=>k>=a&&k<=b&&d.mood).sort((x,y)=>x[0]<y[0]?-1:1),n=k=>date(k)/864e5,A=n(S[0][0]),Z=n(S[S.length-1][0]),z=Math.max(8,Math.min(24,300/(Z-A+1)));
+    m+=`<p class="dim">Dein Verlauf: Über der Linie hattest du viel Energie, darunter wenig.</p><div class="way" aria-hidden="true">${S.map(([k,d])=>`<i style="left:${((n(k)-A)/(Z-A)*100).toFixed(1)}%;top:${(50-d.mood.e*.42).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;background:${rgb(Q[quad(d.mood)].c)}"></i>`).join('')}</div><div class="ax" aria-hidden="true" style="margin-bottom:22px"><span>${fmt(date(S[0][0]),{day:'numeric',month:'short'})}</span><span>${fmt(date(S[S.length-1][0]),{day:'numeric',month:'short'})}</span></div>`}
   if(M.length){m+=`<p class="dim" style="margin-bottom:10px">${days(M.length)} mit Stimmung, jeder Punkt ist ein Tag</p><div class="plot" aria-hidden="true">${QS.map(q=>`<i style="background:${rgb(mix(q,.12))}"></i>`).join('')}${M.map(d=>`<b style="left:${4+(d.mood.v+100)*.46}%;top:${5+(100-d.mood.e)*.45}%;background:${rgb(Q[quad(d.mood)].c)}"></b>`).join('')}</div><div class="ax" aria-hidden="true"><span>unangenehm</span><span>angenehm</span></div>${qbar(M)}<div style="margin-top:14px">`+QS.map(q=>{const n=M.filter(d=>quad(d.mood)===q).length;return`<div class="line"><i class="dot" style="background:${rgb(Q[q].c)}"></i><span>${Q[q].n} <span class="dim">${Q[q].t}</span></span><b>${pct(n,M.length)}</b></div>`}).join('')+'</div>'}
   else m+='<p class="dim">Noch keine Stimmung eingetragen.</p>';
   m+=tops('Häufigste Gefühle',M);
@@ -535,7 +566,7 @@ function stat(){
     const c=G.filter(g=>g.k!=='a').map(g=>block((g.i||'')+g.t,g.o.map(([v,t])=>[name(v)||t,M.filter(d=>d[g.k]===v)]))
       +(g.k==='sleep'?block(I.sleep+'Erholung laut Band'+(E.length?`, Ø ${nf(avg(E.map(d=>d.rec)))} %`:''),[[0,33],[34,66],[67,100]].map(([x,y])=>[`${x} bis ${y} %`,E.filter(d=>d.rec>=x&&d.rec<=y)])):'')).join('')
       +(Z=>block('Achtsamkeit'+(Z.length?`, Ø ${nf(avg(Z.map(d=>d.mind)),1)} von 10`:''),[[0,3],[4,6],[7,10]].map(([x,y])=>[`${x} bis ${y}`,Z.filter(d=>d.mind>=x&&d.mind<=y)])))(L.filter(d=>d.mind!==undefined));
-    if(c)h+=`<div style="margin-top:28px"><h2>Was sonst mit der Stimmung zusammenhängt</h2>${T.length?'':hint}${c}</div>`}
+    if(c)h+=`<div style="margin-top:28px"><h2>Was sonst zusammenhängt</h2>${T.length?'':hint}${c}</div>`}
   $('stat').innerHTML=h;
 }
 $('pk').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b){pk=b.dataset.p;pa=today().slice(0,7);stat()}};
@@ -619,11 +650,14 @@ $('wipe').onclick=()=>ask('Alle Einträge löschen?','Das entfernt alle Tage von
 
 /* ---------- Navigation ---------- */
 const V=[['day','Tag',day],['cal','Kalender',cal],['stat','Auswertung',stat],['data','Sicherung',data]];
-$('nav').innerHTML=V.map(([k,t])=>`<button type="button" data-v="${k}">${I[k]}<span>${t}</span></button>`).join('');
+$('nav').innerHTML=V.map(([k,t])=>`<button type="button" data-v="${k}"><span>${t}</span></button>`).join('');
 function nav(){document.querySelectorAll('[data-v]').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(b.dataset.v==='data')b.lastChild.textContent='Sicherung'+(due()?' •':'')})}
 function show(v){view=v;V.forEach(([k])=>$('v-'+k).hidden=k!==v);all();scrollTo(0,0)}
 function all(){V.find(x=>x[0]===view)[2]();nav()}
 $('nav').onclick=ev=>{const b=ev.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v==='day')cur=start();if(v==='cal')cm=(view==='day'?cur:today()).slice(0,7);show(v)};
+
+// Ohne diesen Zuhörer zeigt das iPhone die Reaktion beim Berühren nicht.
+document.addEventListener('touchstart',()=>{},{passive:true});
 
 load();theme();show('day');
 addEventListener('storage',e=>{if(e.key===KEY){load();all()}});
