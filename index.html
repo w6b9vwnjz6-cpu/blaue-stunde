@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zGs/25sOVOPj9FeT77IWYNUimiPubi1Kb81D6cgWbFc='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w7raZuzzlb97Y5pU5SMnMIn98vxgCSkoo+QXMUcaOQ4='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Stimmungstagebuch</title>
 <meta name="claude:search" content="Ein ruhiges Stimmungstagebuch fürs iPhone. Man tippt auf ein farbiges Feld (angenehm/unangenehm, viel/wenig Energie), ergänzt Notiz, Schlaf, Arbeit und Kontakte und sieht Monatskalender und Auswertung. Mood tracker, mood meter, valence arousal. Daten bleiben im Browser, mit JSON-Sicherung.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -84,6 +84,7 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
 .dot{width:16px;height:16px;border-radius:50%;flex:none;display:inline-block}
 #lead,#late,#bond{margin-top:16px}#lead p,#late p,#bond p{margin-bottom:8px}
 #bond .row,#mind .row{grid-template-columns:repeat(6,1fr)}#bond .ax,#mind .ax{padding-bottom:0}
+.opt[data-g=a][data-i="4"]{grid-column:1/-1;order:-1}
 #hard{margin-top:8px}
 #mind p{margin-bottom:10px}
 #lead .row,#bond .row,#mind .row{display:grid;gap:8px}
@@ -116,8 +117,12 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
 <style>
 .wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 0}
 .wk{font-size:13px;color:var(--dim);text-align:center;margin:14px 0 12px}
-.day{display:grid;justify-items:center;align-content:start;gap:3px;min-height:58px}
-.day b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500}
+.cal{isolation:isolate}
+.day{position:relative;display:grid;justify-items:center;align-content:start;gap:3px;min-height:58px}
+.day b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:500;background:var(--bg)}
+/* Linie zwischen den Tagen eines Treffens, am Wochenende bis zum Rand */
+.day.on::before,.day.go::after{content:'';position:absolute;z-index:-1;top:18px;height:4px;background:var(--sea)}
+.day.on::before{left:-50%;width:100%}.day.on.mo::before{left:0;width:50%}.day.go::after{left:50%;width:50%}
 .day.has b{box-shadow:inset 0 0 0 1.5px var(--line)}
 .day.today b{outline:1.5px solid var(--ink);outline-offset:2.5px}
 .day:disabled{color:var(--dim);cursor:default;opacity:.65}
@@ -170,7 +175,7 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
   <p style="margin-top:10px">Die Sicherungsdatei ist mit deinem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen, auch nicht von dir. Bewahre es deshalb gut auf, zum Beispiel in der Passwörter-App.</p></div>
   <button class="text" id="pwch" style="margin-top:20px;display:block" hidden>Passwort für Sicherungen ändern</button>
   <button class="text" id="wipe" style="margin-top:8px">Alle Einträge löschen</button>
-  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.4</p>
+  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.5</p>
 </section>
 </main>
 
@@ -243,7 +248,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const svg=(p)=>`<svg class="i" viewBox="0 0 20 20" aria-hidden="true">${p}</svg>`;
 const I={
   left:svg('<path d="M12.5 4 6.5 10l6 6"/>'),right:svg('<path d="m7.5 4 6 6-6 6"/>'),
-  ok:svg('<path d="m4 10.5 4 4 8-9"/>'),moved:svg('<path d="M3 10h13M11 5l5 5-5 5"/>'),off:svg('<path d="m5 5 10 10M15 5 5 15"/>'),
+  ok:svg('<path d="m4 10.5 4 4 8-9"/>'),moved:svg('<path d="M3 10h13M11 5l5 5-5 5"/>'),off:svg('<path d="m5 5 10 10M15 5 5 15"/>'),on:svg('<path d="M3 10h14"/>'),
   contact:svg('<circle cx="7" cy="6.5" r="3"/><path d="M1.5 17c0-3.500 2.500-5.500 5.500-5.500s5.500 2 5.500 5.500M13 3.800a3 3 0 0 1 0 5.400M15 12c2 .8 3.500 2.500 3.500 5"/>'),
   kid:svg('<path d="M10 16.500S2.500 12 2.500 7.200A3.800 3.800 0 0 1 10 5.800a3.800 3.800 0 0 1 7.500 1.400C17.500 12 10 16.500 10 16.500Z"/>'),
   sleep:svg('<path d="M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12Z"/>'),
@@ -262,7 +267,7 @@ const Q={
   green:{c:[124,154,118],lo:[[200,212,192],[41,52,40]],d:[2,34,25],l:[214,244,231],n:'Grün',t:'ruhig, angenehm'}};
 const QS=['red','yellow','blue','green'];
 const G=[
-  {k:'a',t:'Partnerinnenzeit',two:1,o:[['none','keine'],['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']]},
+  {k:'a',t:'Partnerinnenzeit',two:1,o:[['none','keine'],['ok','wie geplant'],['moved','verschoben'],['off','abgesagt'],['on','geht weiter']]},
   {k:'contact',t:'Kontakt zu anderen Menschen',i:I.contact,o:[[true,'ja'],[false,'nein']]},
   {k:'kid',t:'Familienzeit',i:I.kid,o:[[true,'ja'],[false,'nein']]},
   {k:'sleep',t:'Schlaf',i:I.sleep,o:[['good','gut'],['mid','mittel'],['bad','schlecht']]},
@@ -294,7 +299,7 @@ function clean(raw){ // nimmt nur gültige Felder an
     const o={};
     if(pt(x.mood))o.mood=pt(x.mood);
     for(const g of G)if(g.o.some(([v])=>v===x[g.k]))o[g.k]=x[g.k];
-    const l=int(x.lead,0,999);if(l!==undefined&&o.a&&o.a!=='none')o.lead=l;
+    const l=int(x.lead,0,999);if(l!==undefined&&o.a&&o.a!=='none'&&o.a!=='on')o.lead=l;
     if(fell(o)&&LATE.some(([v])=>v===x.late))o.late=x.late;
     const b=int(x.bond,0,10);if(b!==undefined)o.bond=b;
     const a10=int(x.mind,0,10);if(a10!==undefined)o.mind=a10;
@@ -306,6 +311,13 @@ function clean(raw){ // nimmt nur gültige Felder an
   }
   return{app:'stimmungstagebuch',version:1,exported:Number.isFinite(raw.exported)?raw.exported:0,days};
 }
+// Ein Treffen beginnt mit „wie geplant“, jeder Folgetag mit „geht weiter“ gehört dazu.
+const there=d=>d?.a==='ok'||d?.a==='on';
+function runs(days){const R=[];
+  for(const k of Object.keys(days).sort()){const d=days[k];if(!there(d))continue;
+    if(d.a==='on'&&there(days[add(k,-1)]))R[R.length-1].k.push(k);else R.push({k:[k],lead:d.lead})}
+  return R}
+const midLead=R=>{const l=R.map(x=>x.lead).filter(x=>x!==undefined).sort((x,y)=>x-y);return l.length?leadText(l[l.length-1>>1]):''};
 const empty=()=>({app:'stimmungstagebuch',version:1,exported:0,days:{}});
 let db=empty(), locked=false;
 function fail(t){$('fail').textContent=t;$('fail').hidden=!t;$('fail').style.cssText='border:2px solid #d65242;border-radius:14px;padding:12px 14px;margin-bottom:8px'}
@@ -429,6 +441,8 @@ function day(){
   const v=$('v-day').style,q=d.mood&&Q[quad(d.mood)];if(q){v.setProperty('--on',rgb(q.c));v.setProperty('--onink',rgb(q.d))}else{v.removeProperty('--on');v.removeProperty('--onink')}
   $('more').innerHTML=(d.more||[]).map((m,i)=>`<button type="button" data-m="${i}" aria-label="Zwischeneintrag ${esc(m.t)} bearbeiten"><i class="dot" style="background:${rgb(shade(m))}"></i>${esc(m.t)}${(t=>t?' '+esc(t.length>26?t.slice(0,25)+'…':t):'')([m.w&&und(feels(m)),m.n].filter(Boolean).join(' · '))}</button>`).join('')+'<button type="button" id="addm">+ Zwischeneintrag</button>';
   document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',d[b.dataset.g]===G.find(g=>g.k===b.dataset.g).o[b.dataset.i][0]));
+  const on=document.querySelector('[data-g=a][data-i="4"]'),R=runs(db.days),prev=R.find(x=>x.k.includes(add(cur,-1))),own=R.find(x=>x.k.includes(cur)),n=d.a==='on'?own.k.indexOf(cur)+1:prev?prev.k.length+1:0;
+  on.hidden=!prev&&d.a!=='on';on.textContent='geht weiter'+(n>1?`, Tag ${n}`:'');
   $('lead').hidden=d.a!=='ok';$('late').hidden=!fell(d);$('lateq').textContent=`Wie lange vorher wurde ${d.a==='off'?'abgesagt':'verschoben'}?`;
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',d.late===b.dataset.t));
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',d.lead!==undefined&&leadStep(d.lead)===+b.dataset.l));
@@ -483,12 +497,12 @@ function cal(){
   for(let i=1;i<=n;i++){const k=`${cm}-${String(i).padStart(2,'0')}`,d=db.days[k];let s='';
     if(i===1)s+=`grid-column:${(first.getDay()+6)%7+1};`;
     const c=d?.mood&&Q[quad(d.mood)].c.map((x,j)=>Math.round(x*.8+(night?[29,26,25]:[232,222,218])[j]*.2)),bs=c?`background:${rgb(c)};color:${inkOn(quad(d.mood),c)}`:'';
-    h+=`<button type="button" class="day${k===t?' today':''}${d&&!c?' has':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b style="${bs}">${i}</b>${d?.a&&d.a!=='none'?I[d.a]:''}</button>`}
+    h+=`<button type="button" class="day${k===t?' today':''}${d&&!c?' has':''}${d?.a==='on'&&there(db.days[add(k,-1)])?' on'+(date(k).getDay()===1?' mo':''):''}${date(k).getDay()===0&&there(d)&&db.days[add(k,1)]?.a==='on'?' go':''}" data-k="${k}" style="${s}" ${k>t?'disabled':''} aria-label="${i}. ${d?esc(lbl(d)):'kein Eintrag'}"><b style="${bs}">${i}</b>${d?.a&&d.a!=='none'?I[d.a]:''}</button>`}
   $('cal').innerHTML=h;
-  const T=Object.entries(db.days).filter(([k,d])=>k.startsWith(cm)&&d.a==='ok').map(x=>x[1]),l=T.map(d=>d.lead).filter(x=>x!==undefined).sort((a,b)=>a-b);
-  $('msay').textContent=T.length?`${T.length} Treffen${l.length?`, ${T.length>1?'typisch ':''}${leadText(l[l.length-1>>1])} klar`:''}`:'';
+  const T=runs(db.days).filter(x=>x.k.some(k=>k.startsWith(cm))),N=T.flatMap(x=>x.k).filter(k=>k.startsWith(cm)).length,l=midLead(T);
+  $('msay').textContent=T.length?`${T.length} Treffen${N>T.length?`, ${N} gemeinsame Tage`:''}${l?`, ${T.length>1?'typisch ':''}${l} klar`:''}`:'';
 }
-$('key').innerHTML=[[I.ok,'Treffen wie geplant'],[I.moved,'verschoben'],[I.off,'abgesagt']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
+$('key').innerHTML=[[I.ok,'Treffen wie geplant'],[I.moved,'verschoben'],[I.off,'abgesagt'],[I.on,'geht weiter']].map(([i,t])=>`<div>${i}<span>${t}</span></div>`).join('');
 $('cal').onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){cur=b.dataset.k;show('day')}};
 $('mprev').onclick=()=>{cm=shiftM(cm,-1);cal()};$('mnext').onclick=()=>{cm=shiftM(cm,1);cal()};
 
@@ -542,14 +556,15 @@ function stat(){
   // Partnerinnenzeit: wie oft, wie lange vorher klar, was macht es mit der Stimmung
   let w='<div style="margin-top:28px"><h2>Partnerinnenzeit</h2>';
   const X=Object.entries(DS).filter(([k])=>k>=a&&k<=b),met=d=>!!d&&!!d.a&&d.a!=='none';
-  const T=X.filter(([,d])=>met(d)),of=(...v)=>T.filter(([,d])=>v.includes(d.a)),yes=of('ok'),no=of('moved','off'),D=l=>l.map(x=>x[1]);
+  const T=X.filter(([,d])=>met(d)),of=(...v)=>T.filter(([,d])=>v.includes(d.a)),yes=of('ok','on'),no=of('moved','off'),D=l=>l.map(x=>x[1]),R=runs(DS).filter(x=>x.k.some(k=>k>=a&&k<=b)),nT=R.length+no.length,at=Object.fromEntries(R.flatMap(x=>x.k.map((k,i)=>[k,[i,x.k.length]]))),long=R.some(x=>x.k.length>1),same=long?'an gemeinsamen Tagen':'am Tag selbst';
   if(T.length){
-    w+=`<div class="big"><b>${yes.length}</b><span>${yes.length===1?'Treffen hat':'Treffen haben'} stattgefunden</span></div>`+[['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']].map(([v,t])=>{const S=D(of(v)),l=S.filter(d=>v==='ok'&&d.lead!==undefined).map(d=>d.lead),z=v==='ok'?[]:LATE.map(([k,t])=>[t,S.filter(d=>d.late===k).length]).filter(x=>x[1]);
-      return`<div class="line">${I[v]}<span>${t} <span class="dim">${S.length}×${l.length?`, typisch ${leadText(l.sort((x,y)=>x-y)[l.length-1>>1])} klar`:''}</span></span><b>${pct(S.length,T.length)}</b><div class="bar" aria-hidden="true"><i style="width:${S.length/T.length*100}%;background:var(--ink)"></i></div></div>${z.length?`<p class="dim" style="margin:4px 0 14px">${z.map(([t,n])=>`${n}× ${t}`).join(' · ')}</p>`:''}`}).join('');
+    w+=`<div class="big"><b>${R.length}</b><span>${R.length===1?'Treffen hat':'Treffen haben'} stattgefunden</span></div>${long?`<p class="dim" style="margin:-2px 0 14px">${days(yes.length)} zusammen, das längste Treffen ging ${days(Math.max(...R.map(x=>x.k.length)))}</p>`:''}`+[['ok','wie geplant'],['moved','verschoben'],['off','abgesagt']].map(([v,t])=>{const S=D(of(v)),n=v==='ok'?R.length:S.length,l=v==='ok'?midLead(R):'',z=v==='ok'?[]:LATE.map(([k,t])=>[t,S.filter(d=>d.late===k).length]).filter(x=>x[1]);
+      return`<div class="line">${I[v]}<span>${t} <span class="dim">${n}×${l?`, typisch ${l} klar`:''}</span></span><b>${pct(n,nT)}</b><div class="bar" aria-hidden="true"><i style="width:${n/nT*100}%;background:var(--ink)"></i></div></div>${z.length?`<p class="dim" style="margin:4px 0 14px">${z.map(([t,n])=>`${n}× ${t}`).join(' · ')}</p>`:''}`}).join('');
     const span=[[0,1,'0 bis 1 Tag vorher'],[2,6,'2 bis 6 Tage vorher'],[7,999,'ab 7 Tage vorher']],byLead=l=>span.map(([x,y,t])=>[t,D(l).filter(d=>d.lead>=x&&d.lead<=y)]);
     const by=(l,n)=>[...new Set(l.map(([k])=>add(k,n)))].filter(k=>!met(DS[k])).map(k=>DS[k]).filter(Boolean);
     const near=new Set(Object.entries(DS).filter(([,d])=>met(d)).flatMap(([k])=>[add(k,-1),k,add(k,1)])),rest=X.filter(([k])=>!near.has(k)).map(x=>x[1]);
-    const parts=block('Rund um Treffen, die stattfanden',[['am Tag davor',by(yes,-1)],['am Tag selbst',D(yes)],['am Tag danach',by(yes,1)]])+tops('Gefühle am Tag selbst',D(yes))
+    const parts=block('Rund um Treffen, die stattfanden',[['am Tag davor',by(yes,-1)],...(long?[['am ersten Tag',D(yes.filter(([k])=>!at[k][0]))],['an weiteren Tagen',D(yes.filter(([k])=>at[k][0]))]]:[['am Tag selbst',D(yes)]]),['am Tag danach',by(yes,1)]])+tops('Gefühle '+same,D(yes))
+      +(long?block('Nach Länge des Treffens',[[1,1,'1 Tag lang'],[2,3,'2 bis 3 Tage lang'],[4,999,'ab 4 Tage lang']].map(([x,y,t])=>[t,D(yes.filter(([k])=>at[k][1]>=x&&at[k][1]<=y))])):'')
       +block('Wenn verschoben oder abgesagt wurde',[['am Tag selbst',D(no)],['am Tag danach',by(no,1)]])+tops('Gefühle am Tag selbst',D(no))
       +block('Zum Vergleich',[['alle übrigen Tage',rest]])
       +block('Stattgefunden: wie lange vorher klar?',byLead(yes))
