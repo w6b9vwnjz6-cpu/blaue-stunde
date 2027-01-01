@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w7raZuzzlb97Y5pU5SMnMIn98vxgCSkoo+QXMUcaOQ4='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iPeT6EXdkjqD/2fOAuBlsq4P8Examp57kDkHJX+XyJU='; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Stimmungstagebuch</title>
 <meta name="claude:search" content="Ein ruhiges Stimmungstagebuch fürs iPhone. Man tippt auf ein farbiges Feld (angenehm/unangenehm, viel/wenig Energie), ergänzt Notiz, Schlaf, Arbeit und Kontakte und sieht Monatskalender und Auswertung. Mood tracker, mood meter, valence arousal. Daten bleiben im Browser, mit JSON-Sicherung.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -24,7 +24,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(16px,env(safe-area-inset-left,0px))}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 h1{font:400 30px/1.2 var(--serif);margin:0}
@@ -50,7 +50,7 @@ svg.i .f{fill:currentColor}
 @keyframes in{from{opacity:0}}
 section,#toast{animation:in .3s ease-out}
 .text{min-height:44px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-size:15px}
-textarea,input[type=password],input[type=number],input[type=time],input[type=date]{width:100%;border:1.5px solid transparent;border-radius:24px;background:var(--soft);box-shadow:var(--sh);padding:14px 18px;font-size:16px;min-height:52px;-webkit-appearance:none;appearance:none}
+textarea,select,input[type=password],input[type=number],input[type=time],input[type=date]{width:100%;border:1.5px solid transparent;border-radius:24px;background:var(--soft);box-shadow:var(--sh);padding:14px 18px;font-size:16px;min-height:52px;-webkit-appearance:none;appearance:none}
 textarea{resize:none;min-height:96px;display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);box-shadow:0 -10px 18px var(--bg);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
@@ -85,6 +85,8 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
 #lead,#late,#bond{margin-top:16px}#lead p,#late p,#bond p{margin-bottom:8px}
 #bond .row,#mind .row{grid-template-columns:repeat(6,1fr)}#bond .ax,#mind .ax{padding-bottom:0}
 .opt[data-g=a][data-i="4"]{grid-column:1/-1;order:-1}
+.more.left{justify-content:flex-start}.more.left button{text-align:left;overflow-wrap:anywhere}.rt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.rt button:first-child{text-align:left;white-space:pre-line;overflow-wrap:anywhere;min-height:44px;flex:1}.rt .wide{width:auto;min-height:44px;font-size:14px;flex:none}.rt.done button:first-child{color:var(--dim)}#rshl label{display:flex;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#rshl input{width:22px;height:22px;flex:none;accent-color:var(--ink)}#radl h2{margin:22px 0 2px}#radl h2:first-child{margin-top:4px}
+#bak{text-align:center;margin:0 0 20px;padding:4px 0 14px;border-bottom:1px solid var(--line)}#bak div{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:10px}#bak .main{width:auto;min-height:46px;padding:6px 22px;background:var(--ink);color:var(--bg)}
 #hard{margin-top:8px}
 #mind p{margin-bottom:10px}
 #lead .row,#bond .row,#mind .row{display:grid;gap:8px}
@@ -102,12 +104,15 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
 
 <section id="v-day">
   <div class="head"><button id="prev" aria-label="Tag zurück"></button><p class="dim" id="ddate"></p><button id="next" aria-label="Tag vor"></button></div>
+  <div id="bak" role="status" hidden><p id="bakt"></p><div><button type="button" class="wide main" id="baky">Jetzt sichern</button><button type="button" class="text" id="bakn">Heute nicht</button></div></div>
   <h1 id="dname"></h1>
   <div id="mood" aria-live="polite"></div>
 
   <div class="g" style="margin-top:12px"><div class="more" id="more"></div></div>
   <div id="groups">
     <div id="ga"></div>
+    <div class="g"><h2>Radar</h2><div class="more left" id="rads"></div>
+    <button type="button" class="text" id="radb" style="margin-top:6px" hidden></button></div>
     <div id="gm"><div id="gmo"></div><div class="g" data-gr="note"><h2><label for="note">Notiz</label></h2><textarea id="note" rows="3" placeholder="Was war heute?"></textarea></div></div>
   </div>
   <p class="dim" style="margin-top:26px;text-align:center">Alles wird sofort gespeichert. Nur die Stimmung zählt, der Rest ist freiwillig.</p>
@@ -171,11 +176,11 @@ nav button[aria-current=page]{color:var(--ink);font-weight:600}nav button[aria-c
   <input type="file" id="imp" accept=".json,application/json" hidden>
   <div id="copybox" hidden style="margin-top:14px"><p class="dim" style="margin-bottom:8px">Hier ist kein Datei-Download möglich. Du kannst die Sicherung als Text kopieren.</p><textarea id="copyt" readonly rows="4" aria-label="Sicherung als Text"></textarea><button class="wide" id="copyb" style="margin-top:8px">Text kopieren</button></div>
   <div class="g"><h2>Gut zu wissen</h2>
-  <p>Deine Einträge liegen nur auf diesem Gerät. Wenn du das Symbol vom Home-Bildschirm löschst oder die Websitedaten entfernst, sind sie weg. Exportiere deshalb ab und zu, zum Beispiel einmal im Monat.</p>
+  <p>Deine Einträge liegen nur auf diesem Gerät. Wenn du das Symbol vom Home-Bildschirm löschst oder die Websitedaten entfernst, sind sie weg. Deshalb erinnert dich die App, wenn es seit der letzten Sicherung neue Einträge gibt und sie über drei Tage her ist.</p>
   <p style="margin-top:10px">Die Sicherungsdatei ist mit deinem Passwort verschlüsselt. Ohne das Passwort lässt sie sich nicht öffnen, auch nicht von dir. Bewahre es deshalb gut auf, zum Beispiel in der Passwörter-App.</p></div>
   <button class="text" id="pwch" style="margin-top:20px;display:block" hidden>Passwort für Sicherungen ändern</button>
   <button class="text" id="wipe" style="margin-top:8px">Alle Einträge löschen</button>
-  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.5</p>
+  <p class="dim" id="ver" style="margin-top:28px;text-align:center">Version 1.6</p>
 </section>
 </main>
 
@@ -227,6 +232,24 @@ dialog form{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px);displ
   <div id="pscr"><div id="pmap"></div></div>
   <div id="pinfo"><p id="ptext" aria-live="polite"></p><button type="button" class="wide main" id="pickok">Übernehmen</button></div>
 </dialog>
+<dialog id="rad" aria-labelledby="radh"><form>
+  <h1 id="radh">Themen fürs Radar</h1><div id="radl"></div>
+  <button type="button" class="wide" id="rads2">Themen teilen</button>
+  <button type="button" class="wide main" id="radx">Schließen</button>
+</form></dialog>
+<dialog id="rsh" aria-labelledby="rshh"><form>
+  <h1 id="rshh">Was möchtest du teilen?</h1><div id="rshl"></div>
+  <p class="dim">Geteilt werden nur die ausgewählten Themen mit ihrem Bereich, sonst nichts aus deinem Tagebuch.</p>
+  <button type="submit" class="wide main" id="rshok">Teilen</button>
+  <button type="button" class="text" id="rshno">Abbrechen</button>
+</form></dialog>
+<dialog id="red" aria-labelledby="redh"><form>
+  <h1 id="redh">Thema fürs Radar</h1>
+  <textarea id="rett" rows="3" aria-label="Thema" placeholder="Was wollt ihr besprechen? Auch Schönes."></textarea>
+  <select id="reb" aria-label="Bereich"></select>
+  <button type="submit" class="wide main" id="reok">Speichern</button>
+  <div style="display:flex;justify-content:space-between"><button type="button" class="text" id="reno">Abbrechen</button><button type="button" class="text" id="redel">Löschen</button></div>
+</form></dialog>
 <dialog id="ask" aria-labelledby="askh"><form>
   <h1 id="askh"></h1><p id="askp"></p><div id="askb" style="display:grid;gap:10px"></div>
 </form></dialog>
@@ -305,6 +328,7 @@ function clean(raw){ // nimmt nur gültige Felder an
     const a10=int(x.mind,0,10);if(a10!==undefined)o.mind=a10;
     const e=int(x.rec,0,100);if(e!==undefined)o.rec=e;
     if(typeof x.note==='string'&&x.note.trim())o.note=x.note;
+    if(Array.isArray(x.radar)){const q=x.radar.filter(e=>e&&typeof e.t==='string'&&e.t.trim()).map(e=>({t:e.t,...(AREA.some(([v])=>v===e.b)?{b:e.b}:{}),...(e.d===true?{d:true}:{})}));if(q.length)o.radar=q}
     if(Array.isArray(x.more)){const m=x.more.filter(e=>pt(e)&&/^\d\d:\d\d$/.test(e.t)).map(e=>({t:e.t,...pt(e),...(typeof e.n==='string'&&e.n?{n:e.n}:{})}));if(m.length)o.more=m}
     if(!Object.keys(o).length)continue;
     o.u=Number.isFinite(x.u)?x.u:0;days[k]=o;
@@ -318,6 +342,8 @@ function runs(days){const R=[];
     if(d.a==='on'&&there(days[add(k,-1)]))R[R.length-1].k.push(k);else R.push({k:[k],lead:d.lead})}
   return R}
 const midLead=R=>{const l=R.map(x=>x.lead).filter(x=>x!==undefined).sort((x,y)=>x-y);return l.length?leadText(l[l.length-1>>1]):''};
+// Bereiche der Radar-Agenda
+const AREA=[['zeit','Gemeinsame Zeit'],['sex','Sex'],['gesund','Gesundheit'],['andere','Freund:innen und andere Partner:innen'],['streit','Streit'],['geld','Geld'],['arbeit','Arbeit und Projekte'],['plan','Pläne und Reisen'],['familie','Familie'],['haus','Haushalt'],['sonst','Sonstiges']];
 const empty=()=>({app:'stimmungstagebuch',version:1,exported:0,days:{}});
 let db=empty(), locked=false;
 function fail(t){$('fail').textContent=t;$('fail').hidden=!t;$('fail').style.cssText='border:2px solid #d65242;border-radius:14px;padding:12px 14px;margin-bottom:8px'}
@@ -452,7 +478,7 @@ function day(){
   document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',d.bond===+b.dataset.b));
   if(document.activeElement!==$('recn'))$('recn').value=d.rec??'';
   if(document.activeElement!==$('note')||$('note').dataset.k!==cur)$('note').value=d.note||'';
-  $('note').dataset.k=cur;grow();
+  $('note').dataset.k=cur;radn();remind();grow();
 }
 const grow=()=>{const n=$('note');n.style.height='auto';n.style.height=n.scrollHeight+4+'px'};
 $('groups').addEventListener('click',ev=>{
@@ -468,6 +494,43 @@ $('groups').addEventListener('click',ev=>{
 $('recn').addEventListener('input',()=>{const s=$('recn').value,n=s===''?undefined:int(+s,0,100);edit(cur,d=>{if(n===undefined)delete d.rec;else d.rec=n})});
 $('recn').addEventListener('blur',()=>setTimeout(day));
 $('note').addEventListener('input',()=>{const v=$('note').value;edit($('note').dataset.k,d=>{if(v.trim())d.note=v;else delete d.note});grow()});
+/* Radar: Themen fürs Beziehungsgespräch, beim Tag gemerkt, in der Liste nach Bereichen sortiert */
+$('reb').innerHTML='<option value="">Bereich wählen (optional) ▾</option>'+AREA.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const topics=()=>Object.keys(db.days).sort().flatMap(k=>(db.days[k].radar||[]).map((e,i)=>({k,i,...e})));
+const clip=t=>{t=t.trim().replace(/\s+/g,' ');return t.length>40?t.slice(0,39)+'…':t};
+function radn(){const T=topics(),n=T.filter(e=>!e.d).length,b=$('radb');
+  $('rads').innerHTML=(db.days[cur]?.radar||[]).map((e,i)=>`<button type="button" data-ri="${i}">${e.d?'✓ ':''}${esc(clip(e.t))}</button>`).join('')+'<button type="button" data-ri="-1">+ Thema fürs Radar</button>';
+  b.hidden=!T.length;b.textContent=n?`${n} ${n===1?'Thema':'Themen'} gesammelt, ansehen`:'Besprochene Themen ansehen'}
+function radl(){const T=topics(),A=T.filter(e=>!e.d),B=T.filter(e=>e.d).reverse();
+  const row=e=>`<div class="rt${e.d?' done':''}"><button type="button" data-re="${e.k} ${e.i}" aria-label="${esc(clip(e.t))} bearbeiten"><span class="dim">${fmt(date(e.k),{day:'numeric',month:'long'})}</span>\n${esc(e.t.trim())}</button><button type="button" class="wide" data-rk="${e.k} ${e.i}">${e.d?'wieder öffnen':'besprochen'}</button></div>`;
+  const free=AREA.filter(([v])=>v!=='sonst'&&!A.some(e=>e.b===v)).map(([,t])=>t);
+  $('rads2').hidden=!A.length;
+  $('radl').innerHTML=(A.length?[...AREA,[undefined,'Ohne Bereich']].map(([v,t])=>{const l=A.filter(e=>e.b===v);return l.length?`<h2>${t}</h2>${l.map(row).join('')}`:''}).join('')+(free.length?`<p class="dim" style="margin-top:16px">Noch nichts notiert: ${free.join(', ')}</p>`:''):'<p class="dim">Gerade ist nichts offen.</p>')+(B.length?'<h2>Besprochen</h2>'+B.map(row).join(''):'')}
+let rk='',ri=-1;
+const radset=(k,fn)=>{edit(k,d=>{const l=(d.radar||[]).map(e=>({...e}));fn(l);if(l.length)d.radar=l;else delete d.radar});radn();if($('rad').open)radl()};
+const redok=()=>{const ok=!!$('rett').value.trim();$('reok').disabled=!ok;$('reok').style.opacity=ok?1:.4};
+function red(k,i){rk=k;ri=i;const e=i<0?{t:''}:db.days[k].radar[i];$('rett').value=e.t;$('reb').value=e.b||'';$('redel').hidden=i<0;redok();$('red').showModal();if(i<0)$('rett').focus()}
+$('rett').addEventListener('input',redok);
+$('red').querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();const t=$('rett').value.trim(),b=$('reb').value;if(!t)return;
+  radset(rk,l=>{const e={t,...(b?{b}:{}),...(l[ri]?.d?{d:true}:{})};if(ri<0)l.push(e);else l[ri]=e});$('red').close()});
+$('reno').onclick=()=>$('red').close();
+$('redel').onclick=()=>ask('Thema löschen?','Es verschwindet aus der Liste. Besprochene Themen kannst du auch einfach abhaken.',[['Löschen',()=>{radset(rk,l=>l.splice(ri,1));$('red').close()}]]);
+$('rads').onclick=ev=>{const b=ev.target.closest('[data-ri]');if(b)red(cur,+b.dataset.ri)};
+$('radb').onclick=()=>{radl();$('rad').showModal()};$('radx').onclick=()=>$('rad').close();
+$('radl').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const[k,i]=(b.dataset.rk||b.dataset.re).split(' ');if(b.dataset.re)red(k,+i);else radset(k,l=>{if(l[i].d)delete l[i].d;else l[i].d=true})};
+$('rad').querySelector('form').addEventListener('submit',e=>e.preventDefault());
+/* Teilen: nur ausgewählte Themen als Text, über das Teilen-Menü des Geräts oder die Zwischenablage */
+let sh=[];
+const shok=()=>{const ok=!!$('rshl').querySelector(':checked');$('rshok').disabled=!ok;$('rshok').style.opacity=ok?1:.4};
+$('rads2').onclick=()=>{sh=[...AREA,[undefined,'']].flatMap(([v,t])=>topics().filter(e=>!e.d&&e.b===v).map(e=>({a:t,t:e.t.trim()})));
+  $('rshl').innerHTML=sh.map((e,i)=>`<label><input type="checkbox" value="${i}" checked><span>${esc(e.t)}</span></label>`).join('');shok();$('rsh').showModal()};
+$('rshl').addEventListener('change',shok);$('rshno').onclick=()=>$('rsh').close();
+$('rsh').querySelector('form').addEventListener('submit',async ev=>{ev.preventDefault();
+  const l=[...$('rshl').querySelectorAll(':checked')].map(c=>sh[c.value]);if(!l.length)return;
+  const areas=[...new Set(l.map(e=>e.a))],text='Themen fürs Radar\n'+areas.map(a=>`\n${a||(areas.length>1?'Ohne Bereich':'')}\n`.replace('\n\n','\n')+l.filter(e=>e.a===a).map(e=>'• '+e.t).join('\n')+'\n').join('');
+  const copy=async()=>{try{await navigator.clipboard.writeText(text);$('rsh').close();$('rad').close();toast('Themen kopiert')}catch(e){$('rsh').close();$('rad').close();toast('Teilen hat hier nicht geklappt')}};
+  if(!navigator.share)return copy();
+  try{await navigator.share({text});$('rsh').close()}catch(e){if(e.name!=='AbortError')copy()}});
 const go=k=>{document.activeElement?.blur();cur=k;day()};
 $('prev').onclick=()=>go(add(cur,-1));$('next').onclick=()=>go(add(cur,1));
 
@@ -489,7 +552,7 @@ $('ask').querySelector('form').addEventListener('submit',e=>e.preventDefault());
 /* ---------- Kalender ---------- */
 let cm=cur.slice(0,7);
 const shiftM=(m,n)=>{const[y,x]=m.split('-').map(Number);return key(new Date(y,x-1+n,1,12)).slice(0,7)};
-const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.mind!==undefined?[`achtsam ${d.mind} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[])].join(', ');
+const lbl=d=>[d.mood?und(feels(d.mood)):'ohne Stimmung',...G.filter(g=>d[g.k]!==undefined).map(g=>g.t+' '+g.o.find(([v])=>v===d[g.k])[1]),...(d.late?[LATE.find(([v])=>v===d.late)[1]]:[]),...(d.bond!==undefined?[`verbunden ${d.bond} von 10`]:[]),...(d.mind!==undefined?[`achtsam ${d.mind} von 10`]:[]),...(d.rec!==undefined?[`Erholung ${d.rec} Prozent`]:[]),...(d.radar?['Radar-Thema']:[])].join(', ');
 function cal(){
   const[y,m]=cm.split('-').map(Number),first=new Date(y,m-1,1,12),n=new Date(y,m,0).getDate(),t=today();
   $('mname').textContent=fmt(first,{month:'long',year:'numeric'});$('mnext').disabled=cm>=t.slice(0,7);
@@ -590,7 +653,12 @@ $('pprev').onclick=()=>step(-1);$('pnext').onclick=()=>step(1);
 for(const[id,i]of[['from',0],['to',1]])$(id).addEventListener('change',()=>{if(!$(id).value)return;free[i]=$(id).value;if(free[0]>free[1])free[1-i]=free[i];document.activeElement?.blur();stat()});
 
 /* ---------- Sicherung ---------- */
-const due=()=>Object.keys(db.days).length>=14&&Date.now()-db.exported>30*864e5;
+// Erinnert, wenn seit der letzten Sicherung etwas eingetragen wurde und sie über drei Tage her ist
+const due=()=>{const u=Object.values(db.days).map(d=>d.u||0);return u.some(x=>x>db.exported)&&Date.now()-(db.exported||Math.min(...u))>3*864e5};
+const LK='stimmungstagebuch.spaeter';let later='';try{later=localStorage.getItem(LK)||''}catch(e){}
+function remind(){const n=Math.floor((Date.now()-db.exported)/864e5);$('bak').hidden=!due()||later===today();$('bakt').textContent=db.exported?`Deine letzte Sicherung ist ${n} Tage her.`:'Deine Einträge sind noch nicht gesichert.'}
+$('bakn').onclick=()=>{later=today();try{localStorage.setItem(LK,later)}catch(e){}remind()};
+$('baky').onclick=()=>$('exp').onclick();
 function data(){
   $('pwch').hidden=!getKey();
   const n=Object.keys(db.days).length;
@@ -598,7 +666,7 @@ function data(){
 }
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 $('frame').hidden=!framed;
-const exported=()=>{db.exported=Date.now();save();data();nav();toast('Verschlüsselte Sicherung exportiert')};
+const exported=()=>{db.exported=Date.now();save();data();nav();remind();toast('Verschlüsselte Sicherung exportiert')};
 
 /* Verschlüsselung: AES-GCM, Schlüssel per PBKDF2 aus dem Passwort. Gemerkt wird nur der Schlüssel, nie das Passwort. */
 const PK='stimmungstagebuch.key',ITER=600000;
@@ -676,7 +744,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 
 load();theme();show('day');
 addEventListener('storage',e=>{if(e.key===KEY){load();all()}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('mdlg').open&&!$('pick').open&&!$('pw').open&&opened!==today()){opened=today();cur=start();all()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('mdlg').open&&!$('rad').open&&!$('red').open&&!$('rsh').open&&!$('pick').open&&!$('pw').open&&opened!==today()){opened=today();cur=start();all()}});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{theme();all()});
 new MutationObserver(()=>{theme();all()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(!framed){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
